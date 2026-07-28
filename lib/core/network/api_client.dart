@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:ocupa2_app/core/constants/api_constants.dart';
 import 'package:ocupa2_app/core/storage/token_storage.dart';
 
@@ -23,7 +24,6 @@ class ApiClient {
   static final ApiClient instance = ApiClient._internal();
 
   late final Dio _dio;
-
   final TokenStorage _tokenStorage = TokenStorage();
 
   Dio get dio => _dio;
@@ -46,15 +46,17 @@ class ApiClient {
       ),
     );
 
-    _dio.interceptors.add(
-      LogInterceptor(
-        request: true,
-        requestBody: true,
-        responseBody: true,
-        requestHeader: false,
-        responseHeader: false,
-        error: true,
-      ),
-    );
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        LogInterceptor(
+          request: true,
+          requestBody: false,
+          responseBody: false,
+          requestHeader: false,
+          responseHeader: false,
+          error: true,
+        ),
+      );
+    }
   }
 }

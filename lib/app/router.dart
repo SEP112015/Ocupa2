@@ -1,13 +1,28 @@
 import 'package:go_router/go_router.dart';
+import 'package:ocupa2_app/features/auth/presentation/screens/complete_profile_screen.dart';
+import 'package:ocupa2_app/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:ocupa2_app/features/auth/presentation/screens/login_screen.dart';
+import 'package:ocupa2_app/features/auth/presentation/screens/register_screen.dart';
+import 'package:ocupa2_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/home_screen.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/splash',
   routes: [
+    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(
-      path: '/',
-      name: 'home',
-      builder: (context, state) => const HomeScreen(),
+      path: '/register',
+      builder: (context, state) => const RegisterScreen(),
     ),
+    GoRoute(
+      path: '/forgot-password',
+      builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/complete-profile',
+      builder: (context, state) => const CompleteProfileScreen(),
+    ),
+    GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
   ],
 );

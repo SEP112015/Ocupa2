@@ -1,0 +1,766 @@
+﻿
+  docs\openapi.yaml:3:  title: Ocupa2 API
+  docs\openapi.yaml:4:  version: 1.0.0
+  docs\openapi.yaml:5:  description: >
+> docs\openapi.yaml:6:    API de trabajos temporales. Los usuarios se registran con su correo y un
+  docs\openapi.yaml:7:    número de referencia (matrícula de estudiante válido), inician sesión con un
+  docs\openapi.yaml:8:    código OTP enviado por correo, completan su perfil, y pueden publicar ofertas
+  docs\openapi.yaml:9:    de empleo (pagando 1 USD) o aplicar a ellas.
+  docs\openapi.yaml:10:
+  docs\openapi.yaml:11:
+  docs\openapi.yaml:12:    **Autenticación:** la mayoría de endpoints requieren un JWT en el header
+> docs\openapi.yaml:13:    `Authorization: Bearer <token>` obtenido en `/auth/verify-code`.
+  docs\openapi.yaml:14:servers:
+  docs\openapi.yaml:15:  - url: https://ocupa2.ia3x.com/apix
+  docs\openapi.yaml:16:    description: Producción
+  docs\openapi.yaml:17:tags:
+> docs\openapi.yaml:18:  - name: Auth
+  docs\openapi.yaml:19:    description: Registro e inicio de sesión (OTP por correo)
+  docs\openapi.yaml:20:  - name: Perfil
+> docs\openapi.yaml:21:    description: Datos y perfil del usuario
+  docs\openapi.yaml:22:  - name: Catálogo
+  docs\openapi.yaml:23:    description: Tipos de trabajo / profesiones
+  docs\openapi.yaml:24:  - name: Experiencias
+  docs\openapi.yaml:25:    description: Experiencias del aplicante
+  docs\openapi.yaml:26:  - name: Ofertas
+  docs\openapi.yaml:27:    description: Publicar y explorar ofertas de empleo
+  docs\openapi.yaml:28:  - name: Aplicaciones
+  docs\openapi.yaml:29:    description: Aplicar y gestionar aplicantes
+  docs\openapi.yaml:30:  - name: Me gusta
+  docs\openapi.yaml:31:    description: Dar/quitar me gusta a ofertas (independiente de aplicar)
+  docs\openapi.yaml:32:  - name: Foro
+  docs\openapi.yaml:33:    description: Temas de discusión y comentarios
+  docs\openapi.yaml:34:  - name: Contratos
+  docs\openapi.yaml:35:    description: Contratos entre contratante y contratado (se crean al elegir ganador)
+  docs\openapi.yaml:36:  - name: Pagos
+  docs\openapi.yaml:37:    description: Pasarela de pago simulada
+  docs\openapi.yaml:38:  - name: Noticias
+  docs\openapi.yaml:39:    description: Noticias de empleo (fuente externa remolacha.net)
+  docs\openapi.yaml:40:  - name: Videos
+  docs\openapi.yaml:41:    description: Videos de YouTube sobre empleo (curados por el admin)
+  docs\openapi.yaml:42:paths:
+> docs\openapi.yaml:43:  /auth/register:
+  docs\openapi.yaml:44:    post:
+> docs\openapi.yaml:45:      tags: [Auth]
+  docs\openapi.yaml:46:      summary: Crear cuenta
+  docs\openapi.yaml:47:      description: >
+  docs\openapi.yaml:48:        Crea una cuenta con correo, nombre, apellido, clave y una matrícula de
+  docs\openapi.yaml:49:        referido (código de referido de un estudiante del padrón). La cuenta
+  docs\openapi.yaml:50:        queda relacionada con esa matrícula. Devuelve un JWT (queda autenticado).
+  docs\openapi.yaml:51:      requestBody:
+  docs\openapi.yaml:52:        required: true
+  docs\openapi.yaml:53:        content:
+  docs\openapi.yaml:54:          application/json:
+  docs\openapi.yaml:55:            schema:
+  docs\openapi.yaml:56:              type: object
+> docs\openapi.yaml:57:              required: [email, firstName, lastName, password, referralMatricula]
+  docs\openapi.yaml:58:              properties:
+  docs\openapi.yaml:59:                email: { type: string, format: email, example: persona@correo.com }
+  docs\openapi.yaml:60:                firstName: { type: string, example: Juan }
+  docs\openapi.yaml:61:                lastName: { type: string, example: Pérez }
+> docs\openapi.yaml:62:                password: { type: string, format: password, minLength: 6 }
+  docs\openapi.yaml:63:                referralMatricula: { type: string, example: "99999999", description: Matrícula de referido (estudiante válido) }
+  docs\openapi.yaml:64:      responses:
+  docs\openapi.yaml:65:        "201":
+> docs\openapi.yaml:66:          description: Cuenta creada (con token)
+  docs\openapi.yaml:67:          content:
+  docs\openapi.yaml:68:            application/json:
+  docs\openapi.yaml:69:              schema:
+  docs\openapi.yaml:70:                type: object
+  docs\openapi.yaml:71:                properties:
+  docs\openapi.yaml:72:                  ok: { type: boolean }
+  docs\openapi.yaml:73:                  data:
+  docs\openapi.yaml:74:                    type: object
+  docs\openapi.yaml:75:                    properties:
+> docs\openapi.yaml:76:                      token: { type: string }
+> docs\openapi.yaml:77:                      tokenType: { type: string, example: Bearer }
+> docs\openapi.yaml:78:                      user: { $ref: "#/components/schemas/User" }
+  docs\openapi.yaml:79:        "409": { description: Correo ya registrado }
+  docs\openapi.yaml:80:        "422": { description: Matrícula de referido no válida }
+> docs\openapi.yaml:81:  /auth/login:
+  docs\openapi.yaml:82:    post:
+> docs\openapi.yaml:83:      tags: [Auth]
+  docs\openapi.yaml:84:      summary: Iniciar sesión (correo + clave)
+  docs\openapi.yaml:85:      requestBody:
+  docs\openapi.yaml:86:        required: true
+  docs\openapi.yaml:87:        content:
+  docs\openapi.yaml:88:          application/json:
+  docs\openapi.yaml:89:            schema:
+  docs\openapi.yaml:90:              type: object
+> docs\openapi.yaml:91:              required: [email, password]
+  docs\openapi.yaml:92:              properties:
+  docs\openapi.yaml:93:                email: { type: string, format: email }
+> docs\openapi.yaml:94:                password: { type: string, format: password }
+  docs\openapi.yaml:95:      responses:
+  docs\openapi.yaml:96:        "200":
+> docs\openapi.yaml:97:          description: Token de sesión
+  docs\openapi.yaml:98:          content:
+  docs\openapi.yaml:99:            application/json:
+  docs\openapi.yaml:100:              schema:
+  docs\openapi.yaml:101:                type: object
+  docs\openapi.yaml:102:                properties:
+  docs\openapi.yaml:103:                  ok: { type: boolean }
+  docs\openapi.yaml:104:                  data:
+  docs\openapi.yaml:105:                    type: object
+  docs\openapi.yaml:106:                    properties:
+> docs\openapi.yaml:107:                      token: { type: string }
+> docs\openapi.yaml:108:                      tokenType: { type: string, example: Bearer }
+> docs\openapi.yaml:109:                      user: { $ref: "#/components/schemas/User" }
+  docs\openapi.yaml:110:        "401": { description: Correo o clave incorrectos }
+> docs\openapi.yaml:111:  /auth/forgot-password:
+  docs\openapi.yaml:112:    post:
+> docs\openapi.yaml:113:      tags: [Auth]
+  docs\openapi.yaml:114:      summary: Olvidé mi clave
+  docs\openapi.yaml:115:      description: >
+  docs\openapi.yaml:116:        Pide el correo y la matrícula de referido de la cuenta. Si coinciden,
+  docs\openapi.yaml:117:        envía una clave temporal al correo. (Único endpoint que envía correo.)
+  docs\openapi.yaml:118:      requestBody:
+  docs\openapi.yaml:119:        required: true
+  docs\openapi.yaml:120:        content:
+  docs\openapi.yaml:121:          application/json:
+  docs\openapi.yaml:122:            schema:
+  docs\openapi.yaml:123:              type: object
+  docs\openapi.yaml:124:              required: [email, referralMatricula]
+  docs\openapi.yaml:125:              properties:
+  docs\openapi.yaml:126:                email: { type: string, format: email }
+  docs\openapi.yaml:127:                referralMatricula: { type: string, example: "99999999" }
+  docs\openapi.yaml:128:      responses:
+  docs\openapi.yaml:129:        "200": { description: Si los datos coinciden, se envía una clave temporal }
+  docs\openapi.yaml:130:  /me:
+  docs\openapi.yaml:131:    get:
+  docs\openapi.yaml:132:      tags: [Perfil]
+  docs\openapi.yaml:133:      summary: Cuenta autenticada
+> docs\openapi.yaml:134:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:135:      responses:
+  docs\openapi.yaml:136:        "200": { description: Datos de la cuenta }
+> docs\openapi.yaml:137:  /me/profile:
+  docs\openapi.yaml:138:    put:
+  docs\openapi.yaml:139:      tags: [Perfil]
+  docs\openapi.yaml:140:      summary: Completar / actualizar el perfil (primer inicio de sesión)
+  docs\openapi.yaml:141:      description: >
+  docs\openapi.yaml:142:        Completa los datos que se piden en el primer inicio de sesión: cédula,
+  docs\openapi.yaml:143:        nombre, apellido, género y fecha de nacimiento. Al guardarse con todo
+> docs\openapi.yaml:144:        válido, la cuenta queda con profileCompleted = true.
+> docs\openapi.yaml:145:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:146:      requestBody:
+  docs\openapi.yaml:147:        required: true
+  docs\openapi.yaml:148:        content:
+  docs\openapi.yaml:149:          application/json:
+  docs\openapi.yaml:150:            schema:
+  docs\openapi.yaml:151:              type: object
+  docs\openapi.yaml:152:              required: [firstName, lastName, cedula, gender, birthDate]
+  docs\openapi.yaml:153:              properties:
+  docs\openapi.yaml:154:                firstName: { type: string, minLength: 2, example: Juan }
+  docs\openapi.yaml:155:                lastName:  { type: string, minLength: 2, example: Pérez }
+  docs\openapi.yaml:156:                cedula:    { type: string, description: "11 dígitos (RD); se ignoran guiones/espacios", example: "40212345678" }
+  docs\openapi.yaml:157:                gender:    { type: string, enum: [masculino, femenino, otro], example: masculino }
+  docs\openapi.yaml:158:                birthDate: { type: string, format: date, description: Fecha no futura, example: "2004-05-17" }
+  docs\openapi.yaml:159:      responses:
+> docs\openapi.yaml:160:        "200": { description: Perfil actualizado (incluye profileCompleted=true) }
+  docs\openapi.yaml:161:        "422": { description: Datos inválidos (cédula, fecha o género) }
+> docs\openapi.yaml:162:  /me/password:
+  docs\openapi.yaml:163:    put:
+  docs\openapi.yaml:164:      tags: [Perfil]
+  docs\openapi.yaml:165:      summary: Cambiar la clave
+> docs\openapi.yaml:166:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:167:      requestBody:
+  docs\openapi.yaml:168:        required: true
+  docs\openapi.yaml:169:        content:
+  docs\openapi.yaml:170:          application/json:
+  docs\openapi.yaml:171:            schema:
+  docs\openapi.yaml:172:              type: object
+> docs\openapi.yaml:173:              required: [password]
+  docs\openapi.yaml:174:              properties:
+> docs\openapi.yaml:175:                password: { type: string, format: password, minLength: 6 }
+  docs\openapi.yaml:176:      responses:
+  docs\openapi.yaml:177:        "200": { description: Clave actualizada }
+  docs\openapi.yaml:178:  /job-types:
+  docs\openapi.yaml:179:    get:
+  docs\openapi.yaml:180:      tags: [Catálogo]
+  docs\openapi.yaml:181:      summary: Tipos de trabajo disponibles
+> docs\openapi.yaml:182:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:183:      responses:
+  docs\openapi.yaml:184:        "200": { description: Lista de tipos de trabajo }
+  docs\openapi.yaml:185:  /me/experiences:
+  docs\openapi.yaml:186:    get:
+  docs\openapi.yaml:187:      tags: [Experiencias]
+  docs\openapi.yaml:188:      summary: Mis experiencias
+> docs\openapi.yaml:189:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:190:      responses:
+  docs\openapi.yaml:191:        "200": { description: Lista de experiencias }
+  docs\openapi.yaml:192:    post:
+  docs\openapi.yaml:193:      tags: [Experiencias]
+  docs\openapi.yaml:194:      summary: Agregar experiencia
+> docs\openapi.yaml:195:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:196:      requestBody:
+  docs\openapi.yaml:197:        required: true
+  docs\openapi.yaml:198:        content:
+  docs\openapi.yaml:199:          application/json:
+  docs\openapi.yaml:200:            schema:
+  docs\openapi.yaml:201:              type: object
+  docs\openapi.yaml:202:              required: [title, description]
+  docs\openapi.yaml:203:              properties:
+  docs\openapi.yaml:204:                title: { type: string }
+  docs\openapi.yaml:205:                description: { type: string }
+  docs\openapi.yaml:206:                jobTypeKey: { type: string, example: chofer }
+  docs\openapi.yaml:207:                certificateImage: { type: string, description: URL devuelta por /uploads }
+  docs\openapi.yaml:208:      responses:
+  docs\openapi.yaml:209:        "201": { description: Experiencia creada }
+  docs\openapi.yaml:210:  /me/experiences/{id}:
+  docs\openapi.yaml:211:    delete:
+  docs\openapi.yaml:212:      tags: [Experiencias]
+  docs\openapi.yaml:213:      summary: Eliminar experiencia
+> docs\openapi.yaml:214:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:215:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:216:      responses:
+  docs\openapi.yaml:217:        "200": { description: Eliminada }
+  docs\openapi.yaml:218:  /uploads:
+  docs\openapi.yaml:219:    post:
+  docs\openapi.yaml:220:      tags: [Perfil]
+  docs\openapi.yaml:221:      summary: Subir imagen (base64)
+  docs\openapi.yaml:222:      description: >
+  docs\openapi.yaml:223:        Envía la imagen en base64 (o data URI) en el campo `image`. Se almacena
+  docs\openapi.yaml:224:        en el bucket de objetos (MinIO) y se devuelve su URL pública. Formatos:
+  docs\openapi.yaml:225:        JPG, PNG, WEBP, GIF. Máximo 8 MB. También acepta multipart/form-data
+  docs\openapi.yaml:226:        con el campo `file`.
+> docs\openapi.yaml:227:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:228:      requestBody:
+  docs\openapi.yaml:229:        required: true
+  docs\openapi.yaml:230:        content:
+  docs\openapi.yaml:231:          application/json:
+  docs\openapi.yaml:232:            schema:
+  docs\openapi.yaml:233:              type: object
+  docs\openapi.yaml:234:              required: [image]
+  docs\openapi.yaml:235:              properties:
+  docs\openapi.yaml:236:                image:
+  docs\openapi.yaml:237:                  type: string
+  docs\openapi.yaml:238:                  description: Imagen en base64 o data URI (data:image/png;base64,...)
+  docs\openapi.yaml:239:                filename: { type: string, description: Opcional }
+  docs\openapi.yaml:240:      responses:
+  docs\openapi.yaml:241:        "201":
+  docs\openapi.yaml:242:          description: Imagen subida
+  docs\openapi.yaml:243:          content:
+  docs\openapi.yaml:244:            application/json:
+  docs\openapi.yaml:245:              schema:
+  docs\openapi.yaml:246:                type: object
+  docs\openapi.yaml:247:                properties:
+  docs\openapi.yaml:262:      description: >
+  docs\openapi.yaml:263:        Tarjeta de prueba aprobada `4242424242424242`, rechazada
+  docs\openapi.yaml:264:        `4000000000000002`. Devuelve un `id` de pago para usar al crear la oferta.
+> docs\openapi.yaml:265:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:266:      requestBody:
+  docs\openapi.yaml:267:        required: true
+  docs\openapi.yaml:268:        content:
+  docs\openapi.yaml:269:          application/json:
+  docs\openapi.yaml:270:            schema:
+  docs\openapi.yaml:271:              type: object
+  docs\openapi.yaml:272:              required: [cardNumber, cvv, expMonth, expYear]
+  docs\openapi.yaml:273:              properties:
+  docs\openapi.yaml:274:                cardNumber: { type: string, example: "4242424242424242" }
+  docs\openapi.yaml:275:                cvv: { type: string, example: "123" }
+  docs\openapi.yaml:276:                expMonth: { type: integer, example: 12 }
+  docs\openapi.yaml:277:                expYear: { type: integer, example: 2030 }
+  docs\openapi.yaml:278:                cardholder: { type: string }
+  docs\openapi.yaml:279:      responses:
+  docs\openapi.yaml:280:        "201": { description: Pago aprobado }
+  docs\openapi.yaml:281:        "402": { description: Pago rechazado }
+  docs\openapi.yaml:282:  /me/payments:
+  docs\openapi.yaml:283:    get:
+  docs\openapi.yaml:284:      tags: [Pagos]
+  docs\openapi.yaml:285:      summary: Mis pagos
+> docs\openapi.yaml:286:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:287:      responses:
+  docs\openapi.yaml:288:        "200": { description: Lista de pagos }
+  docs\openapi.yaml:289:  /offers:
+  docs\openapi.yaml:290:    get:
+  docs\openapi.yaml:291:      tags: [Ofertas]
+  docs\openapi.yaml:292:      summary: Explorar ofertas publicadas
+  docs\openapi.yaml:293:      description: La identidad del publicante permanece oculta.
+> docs\openapi.yaml:294:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:295:      parameters:
+  docs\openapi.yaml:296:        - { name: jobTypeKey, in: query, schema: { type: string } }
+  docs\openapi.yaml:297:        - { name: contractType, in: query, schema: { type: string, enum: [temporal, fijo, horas] } }
+  docs\openapi.yaml:298:      responses:
+  docs\openapi.yaml:299:        "200": { description: Lista de ofertas }
+  docs\openapi.yaml:300:    post:
+  docs\openapi.yaml:301:      tags: [Ofertas]
+  docs\openapi.yaml:302:      summary: Publicar oferta de empleo
+  docs\openapi.yaml:303:      description: Requiere perfil completo, un paymentId aprobado y una foto obligatoria.
+> docs\openapi.yaml:304:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:305:      requestBody:
+  docs\openapi.yaml:306:        required: true
+  docs\openapi.yaml:307:        content:
+  docs\openapi.yaml:308:          application/json:
+  docs\openapi.yaml:309:            schema: { $ref: "#/components/schemas/OfferInput" }
+  docs\openapi.yaml:310:      responses:
+  docs\openapi.yaml:311:        "201": { description: Oferta publicada }
+  docs\openapi.yaml:312:        "402": { description: Pago requerido o inválido }
+  docs\openapi.yaml:313:        "422": { description: Datos invlidos (ej. falta foto) }
+  docs\openapi.yaml:314:  /me/offers:
+  docs\openapi.yaml:315:    get:
+  docs\openapi.yaml:316:      tags: [Ofertas]
+  docs\openapi.yaml:317:      summary: Mis ofertas publicadas
+> docs\openapi.yaml:318:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:319:      responses:
+  docs\openapi.yaml:320:        "200": { description: Lista de mis ofertas }
+  docs\openapi.yaml:321:  /offers/{id}:
+  docs\openapi.yaml:322:    get:
+  docs\openapi.yaml:323:      tags: [Ofertas]
+  docs\openapi.yaml:324:      summary: Detalle de una oferta
+> docs\openapi.yaml:325:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:326:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:327:      responses:
+  docs\openapi.yaml:328:        "200": { description: Oferta (identidad del publicante solo visible para el ganador) }
+  docs\openapi.yaml:329:  /offers/{id}/deactivate:
+  docs\openapi.yaml:330:    post:
+  docs\openapi.yaml:331:      tags: [Ofertas]
+  docs\openapi.yaml:332:      summary: Desactivar una oferta (solo dueño)
+  docs\openapi.yaml:333:      description: >
+  docs\openapi.yaml:334:        Marca la oferta como inactiva. Deja de aparecer en el listado público
+  docs\openapi.yaml:335:        y no admite nuevas aplicaciones. Solo el publicante puede hacerlo.
+> docs\openapi.yaml:336:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:337:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:338:      responses:
+  docs\openapi.yaml:339:        "200": { description: Oferta desactivada }
+  docs\openapi.yaml:340:        "403": { description: No eres el publicante }
+  docs\openapi.yaml:341:        "404": { description: Oferta no encontrada }
+  docs\openapi.yaml:342:        "409": { description: La oferta ya estaba desactivada }
+  docs\openapi.yaml:343:  /offers/{id}/apply:
+  docs\openapi.yaml:344:    post:
+  docs\openapi.yaml:345:      tags: [Aplicaciones]
+  docs\openapi.yaml:346:      summary: Aplicar a una oferta
+> docs\openapi.yaml:347:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:348:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:349:      requestBody:
+  docs\openapi.yaml:350:        required: true
+  docs\openapi.yaml:351:        content:
+  docs\openapi.yaml:352:          application/json:
+  docs\openapi.yaml:353:            schema:
+  docs\openapi.yaml:354:              type: object
+  docs\openapi.yaml:355:              required: [comment]
+  docs\openapi.yaml:356:              properties:
+  docs\openapi.yaml:357:                comment: { type: string, description: Por qué te consideras apto }
+  docs\openapi.yaml:358:                answers:
+  docs\openapi.yaml:359:                  type: array
+  docs\openapi.yaml:360:                  items:
+  docs\openapi.yaml:361:                    type: object
+  docs\openapi.yaml:362:                    properties:
+  docs\openapi.yaml:363:                      questionId: { type: string }
+  docs\openapi.yaml:364:                      value: {}
+  docs\openapi.yaml:365:      responses:
+  docs\openapi.yaml:366:        "201": { description: Aplicación creada }
+  docs\openapi.yaml:367:        "409": { description: Ya aplicaste }
+  docs\openapi.yaml:369:    get:
+  docs\openapi.yaml:370:      tags: [Aplicaciones]
+  docs\openapi.yaml:371:      summary: Aplicantes de una oferta (solo dueño)
+> docs\openapi.yaml:372:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:373:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:374:      responses:
+  docs\openapi.yaml:375:        "200": { description: Lista de aplicantes con su identidad }
+  docs\openapi.yaml:376:        "403": { description: No eres el dueño }
+  docs\openapi.yaml:377:  /offers/{id}/like:
+  docs\openapi.yaml:378:    post:
+  docs\openapi.yaml:379:      tags: [Me gusta]
+  docs\openapi.yaml:380:      summary: Dar me gusta a una oferta
+  docs\openapi.yaml:381:      description: Idempotente. Es independiente de aplicar. Devuelve el total de likes.
+> docs\openapi.yaml:382:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:383:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:384:      responses:
+  docs\openapi.yaml:385:        "200":
+  docs\openapi.yaml:386:          description: Me gusta registrado
+  docs\openapi.yaml:387:          content:
+  docs\openapi.yaml:388:            application/json:
+  docs\openapi.yaml:389:              schema:
+  docs\openapi.yaml:390:                type: object
+  docs\openapi.yaml:391:                properties:
+  docs\openapi.yaml:392:                  ok: { type: boolean }
+  docs\openapi.yaml:393:                  data:
+  docs\openapi.yaml:394:                    type: object
+  docs\openapi.yaml:395:                    properties:
+  docs\openapi.yaml:396:                      liked: { type: boolean, example: true }
+  docs\openapi.yaml:397:                      likesCount: { type: integer }
+  docs\openapi.yaml:398:        "404": { description: Oferta no encontrada }
+  docs\openapi.yaml:399:    delete:
+  docs\openapi.yaml:400:      tags: [Me gusta]
+  docs\openapi.yaml:401:      summary: Quitar me gusta
+> docs\openapi.yaml:402:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:403:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:404:      responses:
+  docs\openapi.yaml:405:        "200":
+  docs\openapi.yaml:406:          description: Me gusta retirado
+  docs\openapi.yaml:407:          content:
+  docs\openapi.yaml:408:            application/json:
+  docs\openapi.yaml:409:              schema:
+  docs\openapi.yaml:410:                type: object
+  docs\openapi.yaml:411:                properties:
+  docs\openapi.yaml:412:                  ok: { type: boolean }
+  docs\openapi.yaml:413:                  data:
+  docs\openapi.yaml:414:                    type: object
+  docs\openapi.yaml:415:                    properties:
+  docs\openapi.yaml:416:                      liked: { type: boolean, example: false }
+  docs\openapi.yaml:417:                      likesCount: { type: integer }
+  docs\openapi.yaml:418:  /me/likes:
+  docs\openapi.yaml:419:    get:
+  docs\openapi.yaml:420:      tags: [Me gusta]
+  docs\openapi.yaml:421:      summary: Ofertas a las que di me gusta
+> docs\openapi.yaml:422:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:423:      responses:
+  docs\openapi.yaml:424:        "200": { description: Lista de ofertas con me gusta }
+  docs\openapi.yaml:425:  /forum/topics:
+  docs\openapi.yaml:426:    get:
+  docs\openapi.yaml:427:      tags: [Foro]
+  docs\openapi.yaml:428:      summary: Lista de temas
+  docs\openapi.yaml:429:      description: Ordenados por última actividad. Incluye autor, fecha de creación y conteo de comentarios.
+> docs\openapi.yaml:430:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:431:      responses:
+  docs\openapi.yaml:432:        "200":
+  docs\openapi.yaml:433:          description: Lista de temas
+  docs\openapi.yaml:434:          content:
+  docs\openapi.yaml:435:            application/json:
+  docs\openapi.yaml:436:              schema:
+  docs\openapi.yaml:437:                type: object
+  docs\openapi.yaml:438:                properties:
+  docs\openapi.yaml:439:                  ok: { type: boolean }
+  docs\openapi.yaml:440:                  data: { type: array, items: { $ref: "#/components/schemas/ForumTopic" } }
+  docs\openapi.yaml:441:    post:
+  docs\openapi.yaml:442:      tags: [Foro]
+  docs\openapi.yaml:443:      summary: Crear un tema
+> docs\openapi.yaml:444:      description: Cualquier usuario puede iniciar un tema con título y descripción.
+> docs\openapi.yaml:445:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:446:      requestBody:
+  docs\openapi.yaml:447:        required: true
+  docs\openapi.yaml:448:        content:
+  docs\openapi.yaml:449:          application/json:
+  docs\openapi.yaml:450:            schema:
+  docs\openapi.yaml:451:              type: object
+  docs\openapi.yaml:452:              required: [title, description]
+  docs\openapi.yaml:453:              properties:
+  docs\openapi.yaml:454:                title: { type: string, example: "¿Dónde consiguieron su primer empleo?" }
+  docs\openapi.yaml:455:                description: { type: string, example: "Cuenten su experiencia..." }
+  docs\openapi.yaml:456:      responses:
+  docs\openapi.yaml:457:        "201": { description: Tema creado }
+  docs\openapi.yaml:458:  /forum/topics/{id}:
+  docs\openapi.yaml:459:    get:
+  docs\openapi.yaml:460:      tags: [Foro]
+  docs\openapi.yaml:461:      summary: Detalle del tema con sus comentarios
+  docs\openapi.yaml:462:      description: Devuelve el tema, su autor y todos los comentarios con su fecha.
+> docs\openapi.yaml:463:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:464:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:465:      responses:
+  docs\openapi.yaml:466:        "200":
+  docs\openapi.yaml:467:          description: Tema con comentarios
+  docs\openapi.yaml:468:          content:
+  docs\openapi.yaml:469:            application/json:
+  docs\openapi.yaml:470:              schema:
+  docs\openapi.yaml:471:                type: object
+  docs\openapi.yaml:472:                properties:
+  docs\openapi.yaml:473:                  ok: { type: boolean }
+  docs\openapi.yaml:474:                  data: { $ref: "#/components/schemas/ForumTopicDetail" }
+  docs\openapi.yaml:475:        "404": { description: Tema no encontrado }
+  docs\openapi.yaml:476:  /forum/topics/{id}/comments:
+  docs\openapi.yaml:477:    post:
+  docs\openapi.yaml:478:      tags: [Foro]
+  docs\openapi.yaml:479:      summary: Comentar en un tema
+> docs\openapi.yaml:480:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:481:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:482:      requestBody:
+  docs\openapi.yaml:483:        required: true
+  docs\openapi.yaml:484:        content:
+  docs\openapi.yaml:485:          application/json:
+  docs\openapi.yaml:486:            schema:
+  docs\openapi.yaml:487:              type: object
+  docs\openapi.yaml:488:              required: [body]
+  docs\openapi.yaml:489:              properties:
+  docs\openapi.yaml:490:                body: { type: string, example: "En una constructora, gracias a un conocido." }
+  docs\openapi.yaml:491:      responses:
+  docs\openapi.yaml:492:        "201": { description: Comentario agregado }
+  docs\openapi.yaml:493:        "404": { description: Tema no encontrado }
+  docs\openapi.yaml:494:  /me/contracts:
+  docs\openapi.yaml:495:    get:
+  docs\openapi.yaml:496:      tags: [Contratos]
+  docs\openapi.yaml:497:      summary: Mis contratos
+  docs\openapi.yaml:498:      description: Contratos donde soy contratante o contratado. Filtra por estado.
+> docs\openapi.yaml:499:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:500:      parameters:
+  docs\openapi.yaml:501:        - { name: status, in: query, schema: { type: string, enum: [active, inactive] } }
+  docs\openapi.yaml:502:      responses:
+  docs\openapi.yaml:503:        "200": { description: Lista de contratos }
+  docs\openapi.yaml:504:  /contracts/{id}:
+  docs\openapi.yaml:505:    get:
+  docs\openapi.yaml:506:      tags: [Contratos]
+  docs\openapi.yaml:507:      summary: Detalle del contrato (con comentarios y fotos)
+> docs\openapi.yaml:508:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:509:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:510:      responses:
+  docs\openapi.yaml:511:        "200":
+  docs\openapi.yaml:512:          description: Contrato
+  docs\openapi.yaml:513:          content:
+  docs\openapi.yaml:514:            application/json:
+  docs\openapi.yaml:515:              schema:
+  docs\openapi.yaml:516:                type: object
+  docs\openapi.yaml:517:                properties:
+  docs\openapi.yaml:518:                  ok: { type: boolean }
+  docs\openapi.yaml:519:                  data: { $ref: "#/components/schemas/Contract" }
+  docs\openapi.yaml:520:        "403": { description: No eres parte del contrato }
+  docs\openapi.yaml:521:        "404": { description: No encontrado }
+  docs\openapi.yaml:522:  /contracts/{id}/terms:
+  docs\openapi.yaml:523:    put:
+  docs\openapi.yaml:524:      tags: [Contratos]
+  docs\openapi.yaml:525:      summary: Fijar términos (solo contratante, contrato pendiente)
+> docs\openapi.yaml:526:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:527:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:528:      requestBody:
+  docs\openapi.yaml:529:        required: true
+  docs\openapi.yaml:530:        content:
+  docs\openapi.yaml:531:          application/json:
+  docs\openapi.yaml:532:            schema:
+  docs\openapi.yaml:533:              type: object
+  docs\openapi.yaml:534:              required: [salary, startDate, duration]
+  docs\openapi.yaml:535:              properties:
+  docs\openapi.yaml:536:                salary: { type: number, example: 25000 }
+  docs\openapi.yaml:537:                currency: { type: string, example: DOP }
+  docs\openapi.yaml:538:                startDate: { type: string, format: date, example: "2026-08-01" }
+  docs\openapi.yaml:539:                duration: { type: string, example: "3 meses" }
+  docs\openapi.yaml:540:      responses:
+  docs\openapi.yaml:541:        "200": { description: Términos actualizados }
+  docs\openapi.yaml:542:        "403": { description: Solo el contratante }
+  docs\openapi.yaml:543:  /contracts/{id}/accept:
+  docs\openapi.yaml:544:    post:
+  docs\openapi.yaml:545:      tags: [Contratos]
+  docs\openapi.yaml:546:      summary: Aceptar contrato (solo contratado)
+> docs\openapi.yaml:547:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:548:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:549:      responses:
+  docs\openapi.yaml:550:        "200": { description: Contrato activo }
+  docs\openapi.yaml:551:        "409": { description: No pendiente o sin términos }
+  docs\openapi.yaml:552:  /contracts/{id}/reject:
+  docs\openapi.yaml:553:    post:
+  docs\openapi.yaml:554:      tags: [Contratos]
+  docs\openapi.yaml:555:      summary: Rechazar contrato (solo contratado)
+> docs\openapi.yaml:556:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:557:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:558:      responses:
+  docs\openapi.yaml:559:        "200": { description: Contrato rechazado }
+  docs\openapi.yaml:560:  /contracts/{id}/comments:
+  docs\openapi.yaml:561:    post:
+  docs\openapi.yaml:562:      tags: [Contratos]
+  docs\openapi.yaml:563:      summary: Comentar (cualquiera de las partes, contrato activo)
+> docs\openapi.yaml:564:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:565:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:566:      requestBody:
+  docs\openapi.yaml:567:        required: true
+  docs\openapi.yaml:568:        content:
+  docs\openapi.yaml:569:          application/json:
+  docs\openapi.yaml:570:            schema:
+  docs\openapi.yaml:571:              type: object
+  docs\openapi.yaml:572:              required: [body]
+  docs\openapi.yaml:573:              properties:
+  docs\openapi.yaml:574:                body: { type: string }
+  docs\openapi.yaml:575:      responses:
+  docs\openapi.yaml:576:        "200": { description: Comentario agregado }
+  docs\openapi.yaml:577:        "409": { description: Contrato no activo }
+  docs\openapi.yaml:578:  /contracts/{id}/photos:
+  docs\openapi.yaml:579:    post:
+  docs\openapi.yaml:580:      tags: [Contratos]
+  docs\openapi.yaml:581:      summary: Subir foto con descripción (contrato activo)
+  docs\openapi.yaml:582:      description: >
+  docs\openapi.yaml:583:        El campo `photo` acepta una URL (de /uploads) o directamente base64/data URI.
+  docs\openapi.yaml:584:        Si es base64, se guarda en el bucket y se usa la URL resultante.
+> docs\openapi.yaml:585:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:586:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:587:      requestBody:
+  docs\openapi.yaml:588:        required: true
+  docs\openapi.yaml:589:        content:
+  docs\openapi.yaml:590:          application/json:
+  docs\openapi.yaml:591:            schema:
+  docs\openapi.yaml:592:              type: object
+  docs\openapi.yaml:593:              required: [photo, description]
+  docs\openapi.yaml:594:              properties:
+  docs\openapi.yaml:595:                photo: { type: string, description: "URL o base64 / data URI de la imagen" }
+  docs\openapi.yaml:596:                description: { type: string }
+  docs\openapi.yaml:597:      responses:
+  docs\openapi.yaml:598:        "200": { description: Foto agregada }
+  docs\openapi.yaml:599:        "422": { description: base64 inválido o formato no permitido }
+  docs\openapi.yaml:600:  /contracts/{id}/cancel:
+  docs\openapi.yaml:601:    post:
+  docs\openapi.yaml:602:      tags: [Contratos]
+  docs\openapi.yaml:603:      summary: Cancelar (cualquiera de las partes) con justificación
+> docs\openapi.yaml:604:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:605:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:606:      requestBody:
+  docs\openapi.yaml:607:        required: true
+  docs\openapi.yaml:608:        content:
+  docs\openapi.yaml:609:          application/json:
+  docs\openapi.yaml:610:            schema:
+  docs\openapi.yaml:611:              type: object
+  docs\openapi.yaml:612:              required: [justification]
+  docs\openapi.yaml:613:              properties:
+  docs\openapi.yaml:614:                justification: { type: string }
+  docs\openapi.yaml:615:      responses:
+  docs\openapi.yaml:616:        "200": { description: Contrato cancelado }
+  docs\openapi.yaml:617:        "409": { description: Contrato no activo }
+  docs\openapi.yaml:618:  /me/applications:
+  docs\openapi.yaml:619:    get:
+  docs\openapi.yaml:620:      tags: [Aplicaciones]
+  docs\openapi.yaml:621:      summary: Ofertas a las que apliqu
+> docs\openapi.yaml:622:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:623:      responses:
+  docs\openapi.yaml:624:        "200": { description: Lista de mis aplicaciones }
+  docs\openapi.yaml:625:  /applications/{id}:
+  docs\openapi.yaml:626:    patch:
+  docs\openapi.yaml:627:      tags: [Aplicaciones]
+  docs\openapi.yaml:628:      summary: Calificar / descartar / finalista / ganador (solo dueño)
+  docs\openapi.yaml:629:      description: >
+  docs\openapi.yaml:630:        Al poner status=winner se crea automáticamente un contrato con el ganador.
+  docs\openapi.yaml:631:        Opcionalmente puedes enviar los términos (salary, startDate, duration) para
+  docs\openapi.yaml:632:        que el contrato quede con ellos; si no, se fijan luego con /contracts/{id}/terms.
+> docs\openapi.yaml:633:      security: [{ bearerAuth: [] }]
+  docs\openapi.yaml:634:      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+  docs\openapi.yaml:635:      requestBody:
+  docs\openapi.yaml:636:        content:
+  docs\openapi.yaml:637:          application/json:
+  docs\openapi.yaml:638:            schema:
+  docs\openapi.yaml:639:              type: object
+  docs\openapi.yaml:640:              properties:
+  docs\openapi.yaml:641:                rating: { type: integer, minimum: 1, maximum: 5 }
+  docs\openapi.yaml:642:                status: { type: string, enum: [applied, discarded, finalist, winner] }
+  docs\openapi.yaml:643:                salary: { type: number, description: "Opcional (al elegir ganador)" }
+  docs\openapi.yaml:644:                currency: { type: string, example: DOP }
+  docs\openapi.yaml:645:                startDate: { type: string, format: date }
+  docs\openapi.yaml:646:                duration: { type: string, example: "3 meses" }
+  docs\openapi.yaml:647:      responses:
+  docs\openapi.yaml:648:        "200": { description: Aplicación actualizada (contrato creado si ganador) }
+  docs\openapi.yaml:649:  /news:
+  docs\openapi.yaml:650:    get:
+  docs\openapi.yaml:651:      tags: [Noticias]
+  docs\openapi.yaml:652:      summary: Noticias de empleo
+  docs\openapi.yaml:653:      description: >
+  docs\openapi.yaml:654:        Devuelve título, foto y resumen de artículos relacionados con empleo
+> docs\openapi.yaml:655:        publicados en remolacha.net. Endpoint público (no requiere token).
+  docs\openapi.yaml:656:        Los resultados se cachean en el servidor.
+  docs\openapi.yaml:657:      parameters:
+  docs\openapi.yaml:658:        - { name: limit, in: query, schema: { type: integer, default: 12, maximum: 30 } }
+  docs\openapi.yaml:659:      responses:
+  docs\openapi.yaml:660:        "200":
+  docs\openapi.yaml:661:          description: Lista de noticias de empleo
+  docs\openapi.yaml:662:          content:
+  docs\openapi.yaml:663:            application/json:
+  docs\openapi.yaml:664:              schema:
+  docs\openapi.yaml:665:                type: object
+  docs\openapi.yaml:666:                properties:
+  docs\openapi.yaml:667:                  ok: { type: boolean }
+  docs\openapi.yaml:668:                  data:
+  docs\openapi.yaml:669:                    type: array
+  docs\openapi.yaml:670:                    items: { $ref: "#/components/schemas/NewsItem" }
+  docs\openapi.yaml:671:  /videos:
+  docs\openapi.yaml:672:    get:
+  docs\openapi.yaml:673:      tags: [Videos]
+  docs\openapi.yaml:674:      summary: Videos de empleo
+  docs\openapi.yaml:675:      description: >
+  docs\openapi.yaml:689:                    items: { $ref: "#/components/schemas/Video" }
+  docs\openapi.yaml:690:components:
+  docs\openapi.yaml:691:  securitySchemes:
+> docs\openapi.yaml:692:    bearerAuth:
+  docs\openapi.yaml:693:      type: http
+  docs\openapi.yaml:694:      scheme: bearer
+  docs\openapi.yaml:695:      bearerFormat: JWT
+  docs\openapi.yaml:696:  schemas:
+  docs\openapi.yaml:697:    ContractParty:
+  docs\openapi.yaml:698:      type: object
+  docs\openapi.yaml:699:      properties:
+  docs\openapi.yaml:700:        id: { type: string }
+  docs\openapi.yaml:701:        nombre: { type: string }
+  docs\openapi.yaml:702:        email: { type: string }
+  docs\openapi.yaml:703:    Contract:
+  docs\openapi.yaml:704:      type: object
+  docs\openapi.yaml:705:      properties:
+  docs\openapi.yaml:706:        id: { type: string }
+  docs\openapi.yaml:707:        offerId: { type: string }
+  docs\openapi.yaml:708:        jobTypeName: { type: string }
+  docs\openapi.yaml:709:        contratante: { $ref: "#/components/schemas/ContractParty" }
+  docs\openapi.yaml:710:        contratado: { $ref: "#/components/schemas/ContractParty" }
+  docs\openapi.yaml:711:        myRole: { type: string, enum: [contratante, contratado] }
+  docs\openapi.yaml:712:        salary: { type: number }
+  docs\openapi.yaml:736:              url: { type: string }
+  docs\openapi.yaml:737:              description: { type: string }
+  docs\openapi.yaml:738:              createdAt: { type: string, format: date-time }
+> docs\openapi.yaml:739:    ForumAuthor:
+  docs\openapi.yaml:740:      type: object
+  docs\openapi.yaml:741:      properties:
+  docs\openapi.yaml:742:        id: { type: string }
+  docs\openapi.yaml:743:        nombre: { type: string }
+  docs\openapi.yaml:744:    ForumComment:
+  docs\openapi.yaml:745:      type: object
+  docs\openapi.yaml:746:      properties:
+  docs\openapi.yaml:747:        id: { type: string }
+  docs\openapi.yaml:748:        body: { type: string }
+> docs\openapi.yaml:749:        author: { $ref: "#/components/schemas/ForumAuthor" }
+  docs\openapi.yaml:750:        createdAt: { type: string, format: date-time }
+  docs\openapi.yaml:751:    ForumTopic:
+  docs\openapi.yaml:752:      type: object
+  docs\openapi.yaml:753:      properties:
+  docs\openapi.yaml:754:        id: { type: string }
+  docs\openapi.yaml:755:        title: { type: string }
+  docs\openapi.yaml:756:        description: { type: string }
+> docs\openapi.yaml:757:        author: { $ref: "#/components/schemas/ForumAuthor" }
+  docs\openapi.yaml:758:        commentsCount: { type: integer }
+  docs\openapi.yaml:759:        createdAt: { type: string, format: date-time }
+  docs\openapi.yaml:760:        lastActivityAt: { type: string, format: date-time }
+  docs\openapi.yaml:761:    ForumTopicDetail:
+  docs\openapi.yaml:762:      allOf:
+  docs\openapi.yaml:763:        - $ref: "#/components/schemas/ForumTopic"
+  docs\openapi.yaml:764:        - type: object
+  docs\openapi.yaml:765:          properties:
+  docs\openapi.yaml:766:            comments: { type: array, items: { $ref: "#/components/schemas/ForumComment" } }
+  docs\openapi.yaml:767:    Video:
+  docs\openapi.yaml:768:      type: object
+  docs\openapi.yaml:769:      properties:
+  docs\openapi.yaml:770:        id: { type: string }
+  docs\openapi.yaml:771:        youtubeId: { type: string, example: "fmeNtmRRwQM", description: Código del video de YouTube }
+  docs\openapi.yaml:772:        url: { type: string, example: "https://www.youtube.com/watch?v=fmeNtmRRwQM" }
+  docs\openapi.yaml:773:        title: { type: string }
+  docs\openapi.yaml:774:        description: { type: string }
+  docs\openapi.yaml:775:        thumbnail: { type: string, description: URL de la miniatura }
+  docs\openapi.yaml:776:        order: { type: integer }
+  docs\openapi.yaml:777:    NewsItem:
+  docs\openapi.yaml:783:        date: { type: string, format: date-time }
+  docs\openapi.yaml:784:        url: { type: string, description: Enlace al artículo original }
+  docs\openapi.yaml:785:        source: { type: string, example: remolacha.net }
+> docs\openapi.yaml:786:    User:
+  docs\openapi.yaml:787:      type: object
+  docs\openapi.yaml:788:      properties:
+  docs\openapi.yaml:789:        id: { type: string }
+  docs\openapi.yaml:790:        email: { type: string }
+  docs\openapi.yaml:791:        firstName: { type: string }
+  docs\openapi.yaml:792:        lastName: { type: string }
+  docs\openapi.yaml:793:        nombre: { type: string, description: Nombre completo }
+  docs\openapi.yaml:794:        cedula: { type: string, description: 11 dígitos (se completa en el perfil) }
+  docs\openapi.yaml:795:        gender: { type: string, enum: [masculino, femenino, otro] }
+  docs\openapi.yaml:796:        birthDate: { type: string, format: date-time }
+> docs\openapi.yaml:797:        profileCompleted: { type: boolean, description: true cuando ya completó cédula, género y fecha de nacimiento }
+  docs\openapi.yaml:798:        referralMatricula: { type: string, description: Matrícula de referido con la que se creó la cuenta }
+  docs\openapi.yaml:799:        role: { type: string }
+  docs\openapi.yaml:800:        createdAt: { type: string, format: date-time }
+> docs\openapi.yaml:801:        lastLoginAt: { type: string, format: date-time }
+  docs\openapi.yaml:802:    CustomField:
+  docs\openapi.yaml:803:      type: object
+  docs\openapi.yaml:804:      properties:
+  docs\openapi.yaml:805:        key: { type: string }
+  docs\openapi.yaml:806:        label: { type: string }
+  docs\openapi.yaml:807:        type: { type: string, enum: [text, number, date, select, check] }
+  docs\openapi.yaml:808:        required: { type: boolean }
+  docs\openapi.yaml:809:        options: { type: array, items: { type: string } }
+  docs\openapi.yaml:810:    OfferInput:
+  docs\openapi.yaml:811:      type: object
+  docs\openapi.yaml:812:      required: [jobTypeKey, contractType, description, address, photo, paymentId, payment]
+  docs\openapi.yaml:813:      properties:
+  docs\openapi.yaml:814:        jobTypeKey: { type: string, example: chofer }
+  docs\openapi.yaml:815:        contractType: { type: string, enum: [temporal, fijo, horas] }
+  docs\openapi.yaml:816:        description: { type: string }
+  docs\openapi.yaml:817:        address: { type: string }
+  docs\openapi.yaml:818:        photo: { type: string, description: URL devuelta por /uploads (obligatoria) }
+  docs\openapi.yaml:819:        paymentId: { type: string, description: id de un pago aprobado en /payments }
+  docs\openapi.yaml:820:        location:
+  docs\openapi.yaml:821:          type: object
+
+

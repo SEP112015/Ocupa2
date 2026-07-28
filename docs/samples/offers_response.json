@@ -1,0 +1,185 @@
+﻿{
+    "ok":  true,
+    "data":  [
+                 {
+                     "id":  "6a4efa39021413b716070dcc",
+                     "jobTypeKey":  "programador",
+                     "jobTypeName":  "Programador",
+                     "contractType":  "fijo",
+                     "description":  "Se necesita programado junior con experiencia de 5 años",
+                     "address":  "Santo Domingo",
+                     "location":  {
+                                      "lat":  0,
+                                      "lng":  0
+                                  },
+                     "payment":  {
+                                     "amount":  45000,
+                                     "currency":  "DOP",
+                                     "period":  "mensual"
+                                 },
+                     "photo":  "https://img.youtube.com/vi/ZH09LmB6l_U/hqdefault.jpg",
+                     "deadline":  "2026-08-30T00:00:00+00:00",
+                     "customAnswers":  [
+
+                                       ],
+                     "questions":  [
+                                       {
+                                           "id":  "q1",
+                                           "label":  "string",
+                                           "type":  "text",
+                                           "required":  true
+                                       }
+                                   ],
+                     "status":  "published",
+                     "applicantsCount":  0,
+                     "likesCount":  2,
+                     "createdAt":  "2026-07-09T01:32:41+00:00",
+                     "updatedAt":  "2026-07-09T01:32:41+00:00",
+                     "isIdentityRevealed":  false,
+                     "likedByMe":  false
+                 },
+                 {
+                     "id":  "6a4ef863021413b716070dcb",
+                     "jobTypeKey":  "electricista",
+                     "jobTypeName":  "Electricista",
+                     "contractType":  "temporal",
+                     "description":  "Se necesita electricista experimentado",
+                     "address":  "string",
+                     "location":  {
+                                      "lat":  0,
+                                      "lng":  0
+                                  },
+                     "payment":  {
+                                     "amount":  1500,
+                                     "currency":  "DOP",
+                                     "period":  "total"
+                                 },
+                     "photo":  "https://img.youtube.com/vi/-c4UuYOwIPI/hqdefault.jpg",
+                     "deadline":  "2026-08-30T00:00:00+00:00",
+                     "customAnswers":  [
+
+                                       ],
+                     "questions":  [
+                                       {
+                                           "id":  "q1",
+                                           "label":  "string",
+                                           "type":  "text",
+                                           "required":  true
+                                       }
+                                   ],
+                     "status":  "published",
+                     "applicantsCount":  0,
+                     "likesCount":  0,
+                     "createdAt":  "2026-07-09T01:24:51+00:00",
+                     "updatedAt":  "2026-07-09T01:24:51+00:00",
+                     "isIdentityRevealed":  false,
+                     "likedByMe":  false
+                 },
+                 {
+                     "id":  "6a4ef553021413b716070dc8",
+                     "jobTypeKey":  "chofer",
+                     "jobTypeName":  "Chofer",
+                     "contractType":  "temporal",
+                     "description":  "Se necesita chofer con licencia categoría 03 para realizar entregas en Santo Domingo. Se valorará experiencia previa y responsabilidad.",
+                     "address":  "Santo Domingo, República Dominicana",
+                     "location":  {
+                                      "lat":  18.4861,
+                                      "lng":  -69.9312
+                                  },
+                     "payment":  {
+                                     "amount":  35000,
+                                     "currency":  "DOP",
+                                     "period":  "total"
+                                 },
+                     "photo":  "https://ocupa2.ia3x.com/media/832cb409e9c1a2e0e1c75f86ae4ee19d.png",
+                     "deadline":  "2026-08-30T00:00:00+00:00",
+                     "customAnswers":  {
+                                           "categoria_licencia":  "03"
+                                       },
+                     "questions":  [
+                                       {
+                                           "id":  "q1",
+                                           "label":  "¿Posee licencia categoría 03 vigente?",
+                                           "type":  "text",
+                                           "required":  true
+                                       }
+                                   ],
+                     "status":  "published",
+                     "applicantsCount":  1,
+                     "likesCount":  0,
+                     "createdAt":  "2026-07-09T01:11:47+00:00",
+                     "updatedAt":  "2026-07-09T01:11:47+00:00",
+                     "isIdentityRevealed":  false,
+                     "likedByMe":  false
+                 },
+                 {
+                     "id":  "6a4c36109b7aee1bbe035a2c",
+                     "jobTypeKey":  "chofer",
+                     "jobTypeName":  "Chofer",
+                     "contractType":  "temporal",
+                     "description":  "CHofer para camion",
+                     "address":  "Villa Mella",
+                     "location":  {
+                                      "lat":  0,
+                                      "lng":  0
+                                  },
+                     "payment":  {
+                                     "amount":  1500,
+                                     "currency":  "DOP",
+                                     "period":  "total"
+                                 },
+                     "photo":  "string",
+                     "deadline":  "2026-08-30T00:00:00+00:00",
+                     "customAnswers":  {
+                                           "categoria_licencia":  "03"
+                                       },
+                     "questions":  [
+                                       {
+                                           "id":  "q1",
+                                           "label":  "string",
+                                           "type":  "text",
+                                           "required":  true
+                                       }
+                                   ],
+                     "status":  "published",
+                     "applicantsCount":  0,
+                     "likesCount":  0,
+                     "createdAt":  "2026-07-06T23:11:12+00:00",
+                     "updatedAt":  "2026-07-06T23:11:12+00:00",
+                     "isIdentityRevealed":  false,
+                     "likedByMe":  false
+                 },
+                 {
+                     "id":  "6a4965d29eca1196be0e8af4",
+                     "jobTypeKey":  "plomero",
+                     "jobTypeName":  "Plomero",
+                     "contractType":  "temporal",
+                     "description":  "destapa baños",
+                     "address":  "anamuya",
+                     "location":  {
+                                      "lat":  0,
+                                      "lng":  0
+                                  },
+                     "payment":  {
+                                     "amount":  1500,
+                                     "currency":  "DOP",
+                                     "period":  "total"
+                                 },
+                     "photo":  "https://ocupa2.ia3x.com/media/b1a3cf5338bc6a0f760da9f354287866.jpg",
+                     "deadline":  null,
+                     "customAnswers":  [
+
+                                       ],
+                     "questions":  [
+
+                                   ],
+                     "status":  "published",
+                     "applicantsCount":  2,
+                     "likesCount":  1,
+                     "createdAt":  "2026-07-04T19:58:10+00:00",
+                     "updatedAt":  "2026-07-04T19:58:10+00:00",
+                     "isIdentityRevealed":  false,
+                     "likedByMe":  false
+                 }
+             ]
+}

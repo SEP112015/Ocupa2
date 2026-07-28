@@ -1,0 +1,122 @@
+﻿{
+    "ok":  true,
+    "data":  [
+                 {
+                     "id":  "6a445b6ca7eceacf02e1a107",
+                     "key":  "chofer",
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:12:28+00:00",
+                     "customFields":  [
+                                          {
+                                              "key":  "categoria_licencia",
+                                              "label":  "Categoría de licencia",
+                                              "type":  "select",
+                                              "required":  true,
+                                              "options":  [
+                                                              "01",
+                                                              "02",
+                                                              "03",
+                                                              "04",
+                                                              "05"
+                                                          ]
+                                          }
+                                      ],
+                     "name":  "Chofer"
+                 },
+                 {
+                     "id":  "6a445b6ca7eceacf02e1a104",
+                     "key":  "cuidado_mayores",
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:12:28+00:00",
+                     "customFields":  [
+
+                                      ],
+                     "name":  "Cuidado de mayores"
+                 },
+                 {
+                     "id":  "6a445b6ca7eceacf02e1a105",
+                     "key":  "cuidado_ninos",
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:12:28+00:00",
+                     "customFields":  [
+
+                                      ],
+                     "name":  "Cuidado de niños"
+                 },
+                 {
+                     "id":  "6a445b6ca7eceacf02e1a109",
+                     "key":  "electricista",
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:12:28+00:00",
+                     "customFields":  [
+
+                                      ],
+                     "name":  "Electricista"
+                 },
+                 {
+                     "id":  "6a4464e28e5e85c8f50b4ea2",
+                     "key":  "campo",
+                     "name":  "Hacedor de tareas",
+                     "customFields":  [
+                                          {
+                                              "key":  "nivel",
+                                              "label":  "Nivel",
+                                              "type":  "check",
+                                              "required":  true
+                                          }
+                                      ],
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:52:50+00:00"
+                 },
+                 {
+                     "id":  "6a445b6ca7eceacf02e1a106",
+                     "key":  "limpieza_hogar",
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:12:28+00:00",
+                     "customFields":  [
+
+                                      ],
+                     "name":  "Limpieza de hogar"
+                 },
+                 {
+                     "id":  "6a445b6ca7eceacf02e1a108",
+                     "key":  "plomero",
+                     "active":  true,
+                     "createdAt":  "2026-07-01T00:12:28+00:00",
+                     "customFields":  [
+
+                                      ],
+                     "name":  "Plomero"
+                 },
+                 {
+                     "id":  "6a4d80fc83b2f9d7c0068575",
+                     "key":  "gtavi",
+                     "name":  "Probador de GTA VI",
+                     "customFields":  [
+                                          {
+                                              "key":  "ha_jugado_gta_v",
+                                              "label":  "Ha jugado GTA V",
+                                              "type":  "select",
+                                              "required":  true,
+                                              "options":  [
+                                                              "si",
+                                                              "no"
+                                                          ]
+                                          }
+                                      ],
+                     "active":  true,
+                     "createdAt":  "2026-07-07T22:43:08+00:00"
+                 },
+                 {
+                     "id":  "6a4c38959b7aee1bbe035a2d",
+                     "key":  "programador",
+                     "name":  "Programador",
+                     "customFields":  [
+
+                                      ],
+                     "active":  true,
+                     "createdAt":  "2026-07-06T23:21:57+00:00",
+                     "updatedAt":  "2026-07-07T23:12:58+00:00"
+                 }
+             ]
+}

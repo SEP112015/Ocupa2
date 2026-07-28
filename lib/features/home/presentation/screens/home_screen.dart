@@ -2,54 +2,474 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ocupa2_app/features/auth/presentation/providers/auth_controller.dart';
+import 'package:ocupa2_app/features/home/data/models/news_item.dart';
+import 'package:ocupa2_app/features/home/data/models/video_model.dart';
+import 'package:ocupa2_app/features/home/presentation/providers/home_controller.dart';
+import 'package:ocupa2_app/features/home/presentation/providers/home_state.dart';
+import 'package:ocupa2_app/features/home/presentation/widgets/news_card.dart';
+import 'package:ocupa2_app/features/home/presentation/widgets/video_card.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() => ref.read(homeControllerProvider.notifier).load());
+  }
+
+  void _openNews(NewsItem item) {
+    context.push('/news-detail', extra: item);
+  }
+
+  void _openVideo(VideoModel video) {
+    context.push('/video-detail', extra: video);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final homeState = ref.watch(homeControllerProvider);
     final user = ref.watch(authControllerProvider).session?.user;
 
+    final titles = ['Ocupa2', 'Noticias', 'Videos', 'Mi perfil'];
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ocupa2'),
-        actions: [
-          IconButton(
-            tooltip: 'Cerrar sesión',
-            onPressed: () async {
+      appBar: AppBar(title: Text(titles[_selectedIndex])),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _OverviewTab(
+            state: homeState,
+            firstName: user?.firstName ?? 'usuario',
+            onRefresh: () =>
+                ref.read(homeControllerProvider.notifier).load(force: true),
+            onOpenNews: _openNews,
+            onOpenVideo: _openVideo,
+            onShowNews: () => setState(() => _selectedIndex = 1),
+            onShowVideos: () => setState(() => _selectedIndex = 2),
+          ),
+          _NewsTab(
+            state: homeState,
+            onRefresh: () =>
+                ref.read(homeControllerProvider.notifier).load(force: true),
+            onOpenNews: _openNews,
+          ),
+          _VideosTab(
+            state: homeState,
+            onRefresh: () =>
+                ref.read(homeControllerProvider.notifier).load(force: true),
+            onOpenVideo: _openVideo,
+          ),
+          _ProfileTab(
+            name: user?.fullName ?? user?.firstName ?? 'Usuario',
+            email: user?.email ?? 'Correo no disponible',
+            onLogout: () async {
               await ref.read(authControllerProvider.notifier).logout();
 
               if (context.mounted) {
                 context.go('/login');
               }
             },
-            icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              'Hola, ${user?.firstName ?? 'usuario'} 👋',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Inicio',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.newspaper_outlined),
+            selectedIcon: Icon(Icons.newspaper_rounded),
+            label: 'Noticias',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.play_circle_outline_rounded),
+            selectedIcon: Icon(Icons.play_circle_rounded),
+            label: 'Videos',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Perfil',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OverviewTab extends StatelessWidget {
+  const _OverviewTab({
+    required this.state,
+    required this.firstName,
+    required this.onRefresh,
+    required this.onOpenNews,
+    required this.onOpenVideo,
+    required this.onShowNews,
+    required this.onShowVideos,
+  });
+
+  final HomeState state;
+  final String firstName;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<NewsItem> onOpenNews;
+  final ValueChanged<VideoModel> onOpenVideo;
+  final VoidCallback onShowNews;
+  final VoidCallback onShowVideos;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+        children: [
+          Text(
+            'Hola, $firstName 👋',
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Descubre oportunidades y contenido para impulsar tu vida laboral.',
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(22),
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'La autenticación está lista. En el próximo paso construiremos '
-              'el inicio público con noticias, videos y ofertas.',
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tu próxima oportunidad puede estar cerca',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Pronto agregaremos aquí el explorador de ofertas y el mapa.',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                const Icon(Icons.work_outline_rounded, size: 52),
+              ],
             ),
+          ),
+          if (state.isLoading && !state.hasLoaded) ...[
+            const SizedBox(height: 32),
+            const Center(child: CircularProgressIndicator()),
+          ] else if (state.errorMessage != null &&
+              state.news.isEmpty &&
+              state.videos.isEmpty) ...[
             const SizedBox(height: 28),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.verified_user_outlined),
-                title: const Text('Sesión activa'),
-                subtitle: Text(user?.email ?? 'Correo no disponible'),
+            _ErrorPanel(message: state.errorMessage!, onRetry: onRefresh),
+          ] else ...[
+            const SizedBox(height: 28),
+            _SectionHeader(title: 'Noticias recientes', onSeeAll: onShowNews),
+            const SizedBox(height: 12),
+            if (state.news.isEmpty)
+              const _EmptyPanel(message: 'No hay noticias disponibles.')
+            else
+              SizedBox(
+                height: 245,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: state.news.take(6).length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    final item = state.news[index];
+                    return NewsCard(
+                      item: item,
+                      compact: true,
+                      onTap: () => onOpenNews(item),
+                    );
+                  },
+                ),
               ),
+            const SizedBox(height: 26),
+            _SectionHeader(
+              title: 'Videos recomendados',
+              onSeeAll: onShowVideos,
             ),
+            const SizedBox(height: 12),
+            if (state.videos.isEmpty)
+              const _EmptyPanel(message: 'No hay videos disponibles.')
+            else
+              SizedBox(
+                height: 240,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: state.videos.take(6).length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    final video = state.videos[index];
+                    return VideoCard(
+                      video: video,
+                      compact: true,
+                      onTap: () => onOpenVideo(video),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _NewsTab extends StatelessWidget {
+  const _NewsTab({
+    required this.state,
+    required this.onRefresh,
+    required this.onOpenNews,
+  });
+
+  final HomeState state;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<NewsItem> onOpenNews;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.isLoading && !state.hasLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: state.news.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              children: [
+                _EmptyPanel(
+                  message: state.errorMessage ?? 'No hay noticias disponibles.',
+                ),
+              ],
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              itemCount: state.news.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final item = state.news[index];
+                return NewsCard(item: item, onTap: () => onOpenNews(item));
+              },
+            ),
+    );
+  }
+}
+
+class _VideosTab extends StatelessWidget {
+  const _VideosTab({
+    required this.state,
+    required this.onRefresh,
+    required this.onOpenVideo,
+  });
+
+  final HomeState state;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<VideoModel> onOpenVideo;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.isLoading && !state.hasLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: state.videos.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              children: [
+                _EmptyPanel(
+                  message: state.errorMessage ?? 'No hay videos disponibles.',
+                ),
+              ],
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              itemCount: state.videos.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final video = state.videos[index];
+                return VideoCard(video: video, onTap: () => onOpenVideo(video));
+              },
+            ),
+    );
+  }
+}
+
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab({
+    required this.name,
+    required this.email,
+    required this.onLogout,
+  });
+
+  final String name;
+  final String email;
+  final Future<void> Function() onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        CircleAvatar(
+          radius: 44,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          child: Text(
+            name.isEmpty ? '?' : name[0].toUpperCase(),
+            style: Theme.of(context).textTheme.headlineLarge,
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          name,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          email,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 30),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Mi perfil'),
+                subtitle: const Text('Datos personales y contraseña'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Editaremos el perfil en el próximo módulo.',
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.logout_rounded),
+                title: const Text('Cerrar sesión'),
+                onTap: onLogout,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.onSeeAll});
+
+  final String title;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ),
+        TextButton(onPressed: onSeeAll, child: const Text('Ver todo')),
+      ],
+    );
+  }
+}
+
+class _ErrorPanel extends StatelessWidget {
+  const _ErrorPanel({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const Icon(Icons.cloud_off_outlined, size: 42),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyPanel extends StatelessWidget {
+  const _EmptyPanel({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            const Icon(Icons.inbox_outlined, size: 42),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
           ],
         ),
       ),

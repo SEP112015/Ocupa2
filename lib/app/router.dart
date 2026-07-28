@@ -4,7 +4,11 @@ import 'package:ocupa2_app/features/auth/presentation/screens/forgot_password_sc
 import 'package:ocupa2_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:ocupa2_app/features/home/data/models/news_item.dart';
+import 'package:ocupa2_app/features/home/data/models/video_model.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/home_screen.dart';
+import 'package:ocupa2_app/features/home/presentation/screens/news_detail_screen.dart';
+import 'package:ocupa2_app/features/home/presentation/screens/video_detail_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/splash',
@@ -24,5 +28,29 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CompleteProfileScreen(),
     ),
     GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: '/news-detail',
+      builder: (context, state) {
+        final item = state.extra;
+
+        if (item is! NewsItem) {
+          return const HomeScreen();
+        }
+
+        return NewsDetailScreen(item: item);
+      },
+    ),
+    GoRoute(
+      path: '/video-detail',
+      builder: (context, state) {
+        final video = state.extra;
+
+        if (video is! VideoModel) {
+          return const HomeScreen();
+        }
+
+        return VideoDetailScreen(video: video);
+      },
+    ),
   ],
 );

@@ -9,6 +9,8 @@ import 'package:ocupa2_app/features/home/data/models/video_model.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/home_screen.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/news_detail_screen.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/video_detail_screen.dart';
+import 'package:ocupa2_app/features/offers/presentation/screens/apply_offer_screen.dart';
+import 'package:ocupa2_app/features/offers/presentation/screens/offer_detail_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/splash',
@@ -28,6 +30,31 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CompleteProfileScreen(),
     ),
     GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+
+    GoRoute(
+      path: '/offer-detail',
+      builder: (context, state) {
+        final offerId = state.extra;
+
+        if (offerId is! String || offerId.isEmpty) {
+          return const HomeScreen();
+        }
+
+        return OfferDetailScreen(offerId: offerId);
+      },
+    ),
+    GoRoute(
+      path: '/apply-offer',
+      builder: (context, state) {
+        final offerId = state.extra;
+
+        if (offerId is! String || offerId.isEmpty) {
+          return const HomeScreen();
+        }
+
+        return ApplyOfferScreen(offerId: offerId);
+      },
+    ),
     GoRoute(
       path: '/news-detail',
       builder: (context, state) {

@@ -8,6 +8,7 @@ import 'package:ocupa2_app/features/home/presentation/providers/home_controller.
 import 'package:ocupa2_app/features/home/presentation/providers/home_state.dart';
 import 'package:ocupa2_app/features/home/presentation/widgets/news_card.dart';
 import 'package:ocupa2_app/features/home/presentation/widgets/video_card.dart';
+import 'package:ocupa2_app/features/offers/presentation/screens/offers_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -39,7 +40,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final homeState = ref.watch(homeControllerProvider);
     final user = ref.watch(authControllerProvider).session?.user;
 
-    final titles = ['Ocupa2', 'Noticias', 'Videos', 'Mi perfil'];
+    final titles = ['Ocupa2', 'Ofertas', 'Noticias', 'Videos', 'Mi perfil'];
 
     return Scaffold(
       appBar: AppBar(title: Text(titles[_selectedIndex])),
@@ -53,9 +54,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ref.read(homeControllerProvider.notifier).load(force: true),
             onOpenNews: _openNews,
             onOpenVideo: _openVideo,
-            onShowNews: () => setState(() => _selectedIndex = 1),
-            onShowVideos: () => setState(() => _selectedIndex = 2),
+            onShowOffers: () => setState(() => _selectedIndex = 1),
+            onShowNews: () => setState(() => _selectedIndex = 2),
+            onShowVideos: () => setState(() => _selectedIndex = 3),
           ),
+          const OffersScreen(),
           _NewsTab(
             state: homeState,
             onRefresh: () =>
@@ -93,6 +96,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             label: 'Inicio',
           ),
           NavigationDestination(
+            icon: Icon(Icons.work_outline_rounded),
+            selectedIcon: Icon(Icons.work_rounded),
+            label: 'Ofertas',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.newspaper_outlined),
             selectedIcon: Icon(Icons.newspaper_rounded),
             label: 'Noticias',
@@ -120,6 +128,7 @@ class _OverviewTab extends StatelessWidget {
     required this.onRefresh,
     required this.onOpenNews,
     required this.onOpenVideo,
+    required this.onShowOffers,
     required this.onShowNews,
     required this.onShowVideos,
   });
@@ -129,6 +138,7 @@ class _OverviewTab extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final ValueChanged<NewsItem> onOpenNews;
   final ValueChanged<VideoModel> onOpenVideo;
+  final VoidCallback onShowOffers;
   final VoidCallback onShowNews;
   final VoidCallback onShowVideos;
 
@@ -172,7 +182,13 @@ class _OverviewTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Pronto agregaremos aquí el explorador de ofertas y el mapa.',
+                        'Explora trabajos temporales y aplica desde la app.',
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
+                        onPressed: onShowOffers,
+                        icon: const Icon(Icons.search_rounded),
+                        label: const Text('Ver ofertas'),
                       ),
                     ],
                   ),

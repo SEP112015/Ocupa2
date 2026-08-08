@@ -1,0 +1,48 @@
+﻿{
+    "ok":  true,
+    "data":  [
+                 {
+                     "id":  "6a761f62c45bc7f57404dd90",
+                     "offerId":  "6a725903068fbe941807178b",
+                     "applicantId":  "6a68ecad073cb34840072b84",
+                     "comment":  "Por que soy duro",
+                     "answers":  [
+
+                                 ],
+                     "rating":  null,
+                     "status":  "applied",
+                     "createdAt":  "2026-08-07T18:09:38+00:00",
+                     "updatedAt":  "2026-08-07T18:09:38+00:00",
+                     "offer":  {
+                                   "id":  "6a725903068fbe941807178b",
+                                   "jobTypeKey":  "plomero",
+                                   "jobTypeName":  "Plomero",
+                                   "contractType":  "fijo",
+                                   "description":  "un plomero para casas",
+                                   "address":  "av. 27 de febrero santo domingo",
+                                   "location":  {
+                                                    "lat":  0,
+                                                    "lng":  0
+                                                },
+                                   "payment":  {
+                                                   "amount":  30000,
+                                                   "currency":  "DOP",
+                                                   "period":  "mensual"
+                                               },
+                                   "photo":  "https://ocupa2.ia3x.com/media/54194eca0e96c9abca740bc3066f5dcb.jpg",
+                                   "deadline":  null,
+                                   "customAnswers":  [
+
+                                                     ],
+                                   "questions":  [
+
+                                                 ],
+                                   "status":  "published",
+                                   "applicantsCount":  1,
+                                   "likesCount":  1,
+                                   "createdAt":  "2026-08-04T21:26:27+00:00",
+                                   "updatedAt":  "2026-08-04T21:26:27+00:00"
+                               }
+                 }
+             ]
+}

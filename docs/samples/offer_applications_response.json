@@ -1,0 +1,31 @@
+﻿{
+    "ok":  true,
+    "data":  [
+                 {
+                     "id":  "6a775a3711e62cf17b0fb01c",
+                     "offerId":  "6a775704c45bc7f57404dd94",
+                     "applicantId":  "6a775a0611e62cf17b0fb01b",
+                     "comment":  "Yo soy el mejor,  obvio",
+                     "answers":  [
+                                     {
+                                         "questionId":  "q1",
+                                         "value":  "Un mal día"
+                                     }
+                                 ],
+                     "rating":  null,
+                     "status":  "applied",
+                     "createdAt":  "2026-08-08T16:32:55+00:00",
+                     "updatedAt":  "2026-08-08T16:32:55+00:00",
+                     "applicant":  {
+                                       "id":  "6a775a0611e62cf17b0fb01b",
+                                       "nombre":  "Sebastian Test 1",
+                                       "firstName":  "Sebastian",
+                                       "lastName":  "Test 1",
+                                       "gender":  "masculino"
+                                   },
+                     "experiences":  [
+
+                                     ]
+                 }
+             ]
+}

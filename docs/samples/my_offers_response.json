@@ -1,0 +1,47 @@
+﻿{
+    "ok":  true,
+    "data":  [
+                 {
+                     "id":  "6a775704c45bc7f57404dd94",
+                     "ownerId":  "6a68ecad073cb34840072b84",
+                     "jobTypeKey":  "electricista",
+                     "jobTypeName":  "Electricista",
+                     "contractType":  "fijo",
+                     "description":  "pegar cable de luz",
+                     "address":  "Al frente de mi casa",
+                     "location":  {
+                                      "lat":  18.519285,
+                                      "lng":  -69.839826
+                                  },
+                     "payment":  {
+                                     "amount":  500,
+                                     "currency":  "DOP",
+                                     "period":  "mensual"
+                                 },
+                     "photo":  "https://ocupa2.ia3x.com/media/0b4b6c399f4f523a1f1c7b1404c8eddc.jpg",
+                     "deadline":  "2026-08-15T00:00:00+00:00",
+                     "customAnswers":  [
+
+                                       ],
+                     "questions":  [
+                                       {
+                                           "id":  "q1",
+                                           "label":  "Comes moro de gandules?",
+                                           "type":  "select",
+                                           "required":  false,
+                                           "options":  [
+                                                           "Si",
+                                                           "No",
+                                                           "Un mal día"
+                                                       ]
+                                       }
+                                   ],
+                     "status":  "published",
+                     "paymentId":  "6a77570411e62cf17b0fb01a",
+                     "applicantsCount":  0,
+                     "likesCount":  0,
+                     "createdAt":  "2026-08-08T16:19:16+00:00",
+                     "updatedAt":  "2026-08-08T16:19:16+00:00"
+                 }
+             ]
+}

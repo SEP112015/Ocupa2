@@ -168,6 +168,17 @@ class _OffersScreenState extends ConsumerState<OffersScreen> {
                   ),
                 ),
               ),
+              IconButton.filledTonal(
+                tooltip: 'Publicar oferta',
+                onPressed: () async {
+                  final created = await context.push<bool>('/publish-offer');
+                  if (created == true && context.mounted) {
+                    await controller.load(force: true);
+                  }
+                },
+                icon: const Icon(Icons.add_business_rounded),
+              ),
+              const SizedBox(width: 8),
               Badge(
                 isLabelVisible: state.hasFilters,
                 label: const Text('!'),

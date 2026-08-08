@@ -74,6 +74,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _ProfileTab(
             name: user?.fullName ?? user?.firstName ?? 'Usuario',
             email: user?.email ?? 'Correo no disponible',
+            onOpenPayments: () => context.push('/payments'),
             onLogout: () async {
               await ref.read(authControllerProvider.notifier).logout();
 
@@ -351,11 +352,13 @@ class _ProfileTab extends StatelessWidget {
   const _ProfileTab({
     required this.name,
     required this.email,
+    required this.onOpenPayments,
     required this.onLogout,
   });
 
   final String name;
   final String email;
+  final VoidCallback onOpenPayments;
   final Future<void> Function() onLogout;
 
   @override
@@ -403,6 +406,14 @@ class _ProfileTab extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text('Mis pagos'),
+                subtitle: const Text('Historial de pagos de publicación'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: onOpenPayments,
               ),
               const Divider(height: 1),
               ListTile(

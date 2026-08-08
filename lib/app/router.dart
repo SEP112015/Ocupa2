@@ -11,6 +11,8 @@ import 'package:ocupa2_app/features/home/presentation/screens/news_detail_screen
 import 'package:ocupa2_app/features/home/presentation/screens/video_detail_screen.dart';
 import 'package:ocupa2_app/features/offers/presentation/screens/apply_offer_screen.dart';
 import 'package:ocupa2_app/features/offers/presentation/screens/offer_detail_screen.dart';
+import 'package:ocupa2_app/features/publish/presentation/screens/payments_screen.dart';
+import 'package:ocupa2_app/features/publish/presentation/screens/publish_offer_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/splash',
@@ -30,6 +32,15 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CompleteProfileScreen(),
     ),
     GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+
+    GoRoute(
+      path: '/publish-offer',
+      builder: (context, state) => const PublishOfferScreen(),
+    ),
+    GoRoute(
+      path: '/payments',
+      builder: (context, state) => const PaymentsScreen(),
+    ),
 
     GoRoute(
       path: '/offer-detail',

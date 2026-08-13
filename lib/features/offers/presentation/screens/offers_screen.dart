@@ -179,6 +179,12 @@ class _OffersScreenState extends ConsumerState<OffersScreen> {
                 icon: const Icon(Icons.add_business_rounded),
               ),
               const SizedBox(width: 8),
+              IconButton.filledTonal(
+                tooltip: 'Mapa de ofertas',
+                onPressed: () => context.push('/offers-map'),
+                icon: const Icon(Icons.map_outlined),
+              ),
+              const SizedBox(width: 8),
               Badge(
                 isLabelVisible: state.hasFilters,
                 label: const Text('!'),

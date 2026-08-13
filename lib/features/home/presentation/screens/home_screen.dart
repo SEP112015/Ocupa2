@@ -74,10 +74,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _ProfileTab(
             name: user?.fullName ?? user?.firstName ?? 'Usuario',
             email: user?.email ?? 'Correo no disponible',
+            onOpenProfile: () => context.push('/profile-settings'),
             onOpenActivity: () => context.push('/my-activity'),
             onOpenExperiences: () => context.push('/experiences'),
             onOpenForum: () => context.push('/forum'),
             onOpenPayments: () => context.push('/payments'),
+            onOpenAbout: () => context.push('/about'),
             onLogout: () async {
               await ref.read(authControllerProvider.notifier).logout();
 
@@ -166,42 +168,7 @@ class _OverviewTab extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Tu próxima oportunidad puede estar cerca',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Explora trabajos temporales y aplica desde la app.',
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton.tonalIcon(
-                        onPressed: onShowOffers,
-                        icon: const Icon(Icons.search_rounded),
-                        label: const Text('Ver ofertas'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Icon(Icons.work_outline_rounded, size: 52),
-              ],
-            ),
-          ),
+          _WelcomeSlider(onShowOffers: onShowOffers),
           if (state.isLoading && !state.hasLoaded) ...[
             const SizedBox(height: 32),
             const Center(child: CircularProgressIndicator()),
@@ -351,23 +318,164 @@ class _VideosTab extends StatelessWidget {
   }
 }
 
+
+class _WelcomeSlider extends StatefulWidget {
+  const _WelcomeSlider({required this.onShowOffers});
+
+  final VoidCallback onShowOffers;
+
+  @override
+  State<_WelcomeSlider> createState() => _WelcomeSliderState();
+}
+
+class _WelcomeSliderState extends State<_WelcomeSlider> {
+  final _controller = PageController();
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final slides = [
+      _WelcomeSlideData(
+        title: 'Tu próxima oportunidad puede estar cerca',
+        message: 'Explora trabajos temporales y aplica desde la app.',
+        icon: Icons.work_outline_rounded,
+        background: colorScheme.primaryContainer,
+        actionLabel: 'Ver ofertas',
+      ),
+      _WelcomeSlideData(
+        title: 'Publica el trabajo que necesitas',
+        message: 'Define ubicación, pago, preguntas y encuentra al candidato ideal.',
+        icon: Icons.add_business_outlined,
+        background: colorScheme.secondaryContainer,
+      ),
+      _WelcomeSlideData(
+        title: 'Construye tu experiencia',
+        message: 'Guarda experiencias, certificados y mantén el control de tus aplicaciones.',
+        icon: Icons.workspace_premium_outlined,
+        background: colorScheme.tertiaryContainer,
+      ),
+    ];
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 220,
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: slides.length,
+            onPageChanged: (value) => setState(() => _index = value),
+            itemBuilder: (context, index) {
+              final slide = slides[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: slide.background,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              slide.title,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(slide.message),
+                            if (slide.actionLabel != null) ...[
+                              const SizedBox(height: 12),
+                              FilledButton.tonalIcon(
+                                onPressed: widget.onShowOffers,
+                                icon: const Icon(Icons.search_rounded),
+                                label: Text(slide.actionLabel!),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Icon(slide.icon, size: 54),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            slides.length,
+            (index) => AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: _index == index ? 22 : 8,
+              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                color: _index == index
+                    ? colorScheme.primary
+                    : colorScheme.outlineVariant,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WelcomeSlideData {
+  const _WelcomeSlideData({
+    required this.title,
+    required this.message,
+    required this.icon,
+    required this.background,
+    this.actionLabel,
+  });
+
+  final String title;
+  final String message;
+  final IconData icon;
+  final Color background;
+  final String? actionLabel;
+}
+
 class _ProfileTab extends StatelessWidget {
   const _ProfileTab({
     required this.name,
     required this.email,
+    required this.onOpenProfile,
     required this.onOpenActivity,
     required this.onOpenExperiences,
     required this.onOpenForum,
     required this.onOpenPayments,
+    required this.onOpenAbout,
     required this.onLogout,
   });
 
   final String name;
   final String email;
+  final VoidCallback onOpenProfile;
   final VoidCallback onOpenActivity;
   final VoidCallback onOpenExperiences;
   final VoidCallback onOpenForum;
   final VoidCallback onOpenPayments;
+  final VoidCallback onOpenAbout;
   final Future<void> Function() onLogout;
 
   @override
@@ -406,15 +514,7 @@ class _ProfileTab extends StatelessWidget {
                 title: const Text('Mi perfil'),
                 subtitle: const Text('Datos personales y contraseña'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Editaremos el perfil en el próximo módulo.',
-                      ),
-                    ),
-                  );
-                },
+                onTap: onOpenProfile,
               ),
               const Divider(height: 1),
               ListTile(
@@ -447,6 +547,14 @@ class _ProfileTab extends StatelessWidget {
                 subtitle: const Text('Historial de pagos de publicación'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: onOpenPayments,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.info_outline_rounded),
+                title: const Text('Acerca de'),
+                subtitle: const Text('Equipo de desarrollo y contacto'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: onOpenAbout,
               ),
               const Divider(height: 1),
               ListTile(

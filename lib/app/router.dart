@@ -1,3 +1,6 @@
+import 'package:ocupa2_app/features/about/presentation/screens/about_screen.dart';
+import 'package:ocupa2_app/features/profile/presentation/screens/profile_settings_screen.dart';
+import 'package:ocupa2_app/features/offers/presentation/screens/offers_map_screen.dart';
 import 'package:ocupa2_app/features/activity/presentation/screens/my_activity_screen.dart';
 import 'package:ocupa2_app/features/activity/presentation/screens/contract_detail_screen.dart';
 import 'package:ocupa2_app/features/activity/presentation/screens/offer_candidates_screen.dart';
@@ -40,6 +43,15 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CompleteProfileScreen(),
     ),
     GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: '/profile-settings',
+      builder: (context, state) => const ProfileSettingsScreen(),
+    ),
+    GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
+    GoRoute(
+      path: '/offers-map',
+      builder: (context, state) => const OffersMapScreen(),
+    ),
     GoRoute(
       path: '/experiences',
       builder: (context, state) => const ExperiencesScreen(),

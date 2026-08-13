@@ -1,17 +1,34 @@
-# ocupa2_app
+# Ocupa2
 
-A new Flutter project.
+Aplicación móvil desarrollada en Flutter para publicar, explorar y gestionar trabajos temporales consumiendo la API oficial de Ocupa2.
 
-## Getting Started
+## Funcionalidades principales
 
-This project is a starting point for a Flutter application.
+- Registro, inicio de sesión, recuperación y cambio de contraseña.
+- Perfil de usuario y persistencia segura del JWT.
+- Noticias y videos de empleo.
+- Exploración de ofertas, filtros, mapa, likes y aplicaciones.
+- Publicación de ofertas con imagen, ubicación y pago simulado.
+- Gestión de candidatos y selección de ganador.
+- Contratos: términos, aceptación/rechazo, comentarios, fotos y cancelación.
+- Experiencias y certificados.
+- Historial de pagos.
+- Foro comunitario.
+- Pantalla Acerca de con datos del desarrollador y accesos a teléfono/Telegram.
 
-A few resources to get you started if this is your first Flutter project:
+## Ejecutar el proyecto
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## APK release
+
+```bash
+flutter build apk --release
+```
+
+El APK se genera en `build/app/outputs/flutter-apk/app-release.apk`.

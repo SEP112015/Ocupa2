@@ -186,9 +186,7 @@ class _PublishOfferScreenState extends ConsumerState<PublishOfferScreen> {
     setState(() => _submitting = true);
 
     try {
-      if (_uploadedPhotoUrl == null) {
-        _uploadedPhotoUrl = await _publishService.uploadImage(_photo!.path);
-      }
+      _uploadedPhotoUrl ??= await _publishService.uploadImage(_photo!.path);
 
       if (_paymentId == null) {
         if (!mounted) return;

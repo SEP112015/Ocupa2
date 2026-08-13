@@ -1,0 +1,37 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "id":  "6a7766a4c45bc7f57404dd9b",
+                 "offerId":  "6a77664711e62cf17b0fb020",
+                 "jobTypeName":  "Cuidado de mayores",
+                 "contratante":  {
+                                     "id":  "6a68ecad073cb34840072b84",
+                                     "nombre":  "Sebastian Escaño",
+                                     "email":  "20231063@itla.edu.do"
+                                 },
+                 "contratado":  {
+                                    "id":  "6a775a0611e62cf17b0fb01b",
+                                    "nombre":  "Sebastian Test 1",
+                                    "email":  "prezs692@gmail.com"
+                                },
+                 "myRole":  "contratante",
+                 "salary":  100000,
+                 "currency":  "DOP",
+                 "startDate":  "2026-08-24T00:00:00+00:00",
+                 "duration":  "3 días",
+                 "status":  "pending",
+                 "createdAt":  "2026-08-08T17:25:56+00:00",
+                 "acceptedAt":  null,
+                 "cancelJustification":  null,
+                 "cancelledBy":  null,
+                 "cancelledAt":  null,
+                 "commentsCount":  0,
+                 "photosCount":  0,
+                 "comments":  [
+
+                              ],
+                 "photos":  [
+
+                            ]
+             }
+}

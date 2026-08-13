@@ -1,3 +1,5 @@
+import 'package:ocupa2_app/features/activity/presentation/screens/my_activity_screen.dart';
+import 'package:ocupa2_app/features/activity/presentation/screens/offer_candidates_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/complete_profile_screen.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -40,6 +42,22 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/payments',
       builder: (context, state) => const PaymentsScreen(),
+    ),
+    GoRoute(
+      path: '/my-activity',
+      builder: (context, state) => const MyActivityScreen(),
+    ),
+    GoRoute(
+      path: '/offer-candidates',
+      builder: (context, state) {
+        final args = state.extra;
+
+        if (args is! OfferCandidatesArgs) {
+          return const MyActivityScreen();
+        }
+
+        return OfferCandidatesScreen(args: args);
+      },
     ),
 
     GoRoute(

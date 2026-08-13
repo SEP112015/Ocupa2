@@ -7,6 +7,8 @@ import 'package:ocupa2_app/features/auth/presentation/screens/forgot_password_sc
 import 'package:ocupa2_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:ocupa2_app/features/experiences/presentation/screens/add_experience_screen.dart';
+import 'package:ocupa2_app/features/experiences/presentation/screens/experiences_screen.dart';
 import 'package:ocupa2_app/features/home/data/models/news_item.dart';
 import 'package:ocupa2_app/features/home/data/models/video_model.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/home_screen.dart';
@@ -35,6 +37,14 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CompleteProfileScreen(),
     ),
     GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: '/experiences',
+      builder: (context, state) => const ExperiencesScreen(),
+    ),
+    GoRoute(
+      path: '/add-experience',
+      builder: (context, state) => const AddExperienceScreen(),
+    ),
 
     GoRoute(
       path: '/publish-offer',

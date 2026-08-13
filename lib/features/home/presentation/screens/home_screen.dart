@@ -75,6 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             name: user?.fullName ?? user?.firstName ?? 'Usuario',
             email: user?.email ?? 'Correo no disponible',
             onOpenActivity: () => context.push('/my-activity'),
+            onOpenExperiences: () => context.push('/experiences'),
             onOpenPayments: () => context.push('/payments'),
             onLogout: () async {
               await ref.read(authControllerProvider.notifier).logout();
@@ -354,6 +355,7 @@ class _ProfileTab extends StatelessWidget {
     required this.name,
     required this.email,
     required this.onOpenActivity,
+    required this.onOpenExperiences,
     required this.onOpenPayments,
     required this.onLogout,
   });
@@ -361,6 +363,7 @@ class _ProfileTab extends StatelessWidget {
   final String name;
   final String email;
   final VoidCallback onOpenActivity;
+  final VoidCallback onOpenExperiences;
   final VoidCallback onOpenPayments;
   final Future<void> Function() onLogout;
 
@@ -417,6 +420,14 @@ class _ProfileTab extends StatelessWidget {
                 subtitle: const Text('Ofertas, aplicaciones y contratos'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: onOpenActivity,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.workspace_premium_outlined),
+                title: const Text('Experiencias y certificados'),
+                subtitle: const Text('Experiencia laboral y constancias'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: onOpenExperiences,
               ),
               const Divider(height: 1),
               ListTile(

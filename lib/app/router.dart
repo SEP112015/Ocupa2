@@ -9,6 +9,9 @@ import 'package:ocupa2_app/features/auth/presentation/screens/register_screen.da
 import 'package:ocupa2_app/features/auth/presentation/screens/splash_screen.dart';
 import 'package:ocupa2_app/features/experiences/presentation/screens/add_experience_screen.dart';
 import 'package:ocupa2_app/features/experiences/presentation/screens/experiences_screen.dart';
+import 'package:ocupa2_app/features/forum/presentation/screens/forum_screen.dart';
+import 'package:ocupa2_app/features/forum/presentation/screens/forum_topic_detail_screen.dart';
+import 'package:ocupa2_app/features/forum/presentation/screens/new_forum_topic_screen.dart';
 import 'package:ocupa2_app/features/home/data/models/news_item.dart';
 import 'package:ocupa2_app/features/home/data/models/video_model.dart';
 import 'package:ocupa2_app/features/home/presentation/screens/home_screen.dart';
@@ -44,6 +47,27 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/add-experience',
       builder: (context, state) => const AddExperienceScreen(),
+    ),
+
+    GoRoute(
+      path: '/forum',
+      builder: (context, state) => const ForumScreen(),
+    ),
+    GoRoute(
+      path: '/forum-new-topic',
+      builder: (context, state) => const NewForumTopicScreen(),
+    ),
+    GoRoute(
+      path: '/forum-topic-detail',
+      builder: (context, state) {
+        final topicId = state.extra;
+
+        if (topicId is! String || topicId.isEmpty) {
+          return const ForumScreen();
+        }
+
+        return ForumTopicDetailScreen(topicId: topicId);
+      },
     ),
 
     GoRoute(

@@ -76,9 +76,9 @@ class _ForumTopicDetailScreenState extends State<ForumTopicDetailScreen> {
       await _load();
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Comentario publicado.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Comentario publicado.')));
     } on ApiException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -86,9 +86,9 @@ class _ForumTopicDetailScreenState extends State<ForumTopicDetailScreen> {
       ).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No fue posible comentar.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('No fue posible comentar.')));
     } finally {
       if (mounted) {
         setState(() => _isSending = false);

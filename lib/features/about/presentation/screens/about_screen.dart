@@ -95,7 +95,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
   Future<void> _call() async {
     if (_phone.trim().isEmpty) return;
     final uri = Uri(scheme: 'tel', path: _phone.trim());
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+        mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No fue posible abrir el teléfono.')),
       );
@@ -107,7 +108,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
     if (username.isEmpty) return;
 
     final uri = Uri.https('t.me', '/$username');
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+        mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No fue posible abrir Telegram.')),
       );
@@ -224,7 +226,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
               ),
             ),
           ),
-          if (!hasPhoto || _phone.trim().isEmpty || _telegram.trim().isEmpty) ...[
+          if (!hasPhoto ||
+              _phone.trim().isEmpty ||
+              _telegram.trim().isEmpty) ...[
             const SizedBox(height: 16),
             Card(
               child: Padding(
@@ -369,7 +373,9 @@ class _DeveloperDataDialogState extends State<_DeveloperDataDialog> {
                 TextFormField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Nombre completo'),
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre completo',
+                  ),
                   validator: (value) => (value?.trim().isEmpty ?? true)
                       ? 'Escribe tu nombre.'
                       : null,

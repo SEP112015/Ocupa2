@@ -128,10 +128,7 @@ class ForumService {
         'Tu sesión venció. Cierra sesión e inicia nuevamente.',
         statusCode: 401,
       ),
-      404 => const ApiException(
-        'El tema ya no existe.',
-        statusCode: 404,
-      ),
+      404 => const ApiException('El tema ya no existe.', statusCode: 404),
       422 => const ApiException(
         'Revisa el título, la descripción o el comentario.',
         statusCode: 422,

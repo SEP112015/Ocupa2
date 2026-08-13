@@ -61,10 +61,7 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const AddExperienceScreen(),
     ),
 
-    GoRoute(
-      path: '/forum',
-      builder: (context, state) => const ForumScreen(),
-    ),
+    GoRoute(path: '/forum', builder: (context, state) => const ForumScreen()),
     GoRoute(
       path: '/forum-new-topic',
       builder: (context, state) => const NewForumTopicScreen(),

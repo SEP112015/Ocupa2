@@ -102,9 +102,9 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
             .toList(growable: false);
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Experiencia eliminada.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Experiencia eliminada.')));
     } on ApiException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -179,8 +179,8 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final item = _experiences[index];
-                        final jobType = item.jobTypeName ??
-                            _jobTypeName(item.jobTypeKey);
+                        final jobType =
+                            item.jobTypeName ?? _jobTypeName(item.jobTypeKey);
                         final deleting = _deletingId == item.id;
 
                         return Card(
@@ -244,9 +244,9 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
                                         item.certificateImage!,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, _, _) => Container(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .surfaceContainerHighest,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.surfaceContainerHighest,
                                           alignment: Alignment.center,
                                           child: const Column(
                                             mainAxisSize: MainAxisSize.min,
@@ -268,10 +268,7 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
                                   const SizedBox(height: 8),
                                   const Row(
                                     children: [
-                                      Icon(
-                                        Icons.verified_outlined,
-                                        size: 18,
-                                      ),
+                                      Icon(Icons.verified_outlined, size: 18),
                                       SizedBox(width: 6),
                                       Text('Certificado adjunto'),
                                     ],

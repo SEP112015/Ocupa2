@@ -85,9 +85,7 @@ class ExperiencesService {
       final url = data['url']?.toString().trim() ?? '';
 
       if (url.isEmpty) {
-        throw const ApiException(
-          'La API no devolvió la URL del certificado.',
-        );
+        throw const ApiException('La API no devolvió la URL del certificado.');
       }
 
       return url;

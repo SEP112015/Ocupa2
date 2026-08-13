@@ -195,7 +195,9 @@ class _TopicCard extends StatelessWidget {
                   if (date != null)
                     _Meta(
                       icon: Icons.schedule_rounded,
-                      text: DateFormat('dd/MM/yyyy HH:mm').format(date.toLocal()),
+                      text: DateFormat(
+                        'dd/MM/yyyy HH:mm',
+                      ).format(date.toLocal()),
                     ),
                 ],
               ),

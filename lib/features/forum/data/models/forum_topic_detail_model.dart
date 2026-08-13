@@ -29,9 +29,8 @@ class ForumTopicDetailModel {
         ? rawComments
               .whereType<Map>()
               .map(
-                (item) => ForumCommentModel.fromJson(
-                  Map<String, dynamic>.from(item),
-                ),
+                (item) =>
+                    ForumCommentModel.fromJson(Map<String, dynamic>.from(item)),
               )
               .toList(growable: false)
         : const <ForumCommentModel>[];

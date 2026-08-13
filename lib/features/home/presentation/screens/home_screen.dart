@@ -318,7 +318,6 @@ class _VideosTab extends StatelessWidget {
   }
 }
 
-
 class _WelcomeSlider extends StatefulWidget {
   const _WelcomeSlider({required this.onShowOffers});
 
@@ -351,13 +350,15 @@ class _WelcomeSliderState extends State<_WelcomeSlider> {
       ),
       _WelcomeSlideData(
         title: 'Publica el trabajo que necesitas',
-        message: 'Define ubicación, pago, preguntas y encuentra al candidato ideal.',
+        message:
+            'Define ubicación, pago, preguntas y encuentra al candidato ideal.',
         icon: Icons.add_business_outlined,
         background: colorScheme.secondaryContainer,
       ),
       _WelcomeSlideData(
         title: 'Construye tu experiencia',
-        message: 'Guarda experiencias, certificados y mantén el control de tus aplicaciones.',
+        message:
+            'Guarda experiencias, certificados y mantén el control de tus aplicaciones.',
         icon: Icons.workspace_premium_outlined,
         background: colorScheme.tertiaryContainer,
       ),

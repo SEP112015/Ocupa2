@@ -47,6 +47,17 @@ class ActivityService {
     }
   }
 
+  Future<ContractModel> getContract(String contractId) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        'contracts/$contractId',
+      );
+      return ContractModel.fromJson(_extractObject(response.data));
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
   Future<List<CandidateApplicationModel>> getOfferApplications(
     String offerId,
   ) async {
@@ -73,19 +84,21 @@ class ActivityService {
     DateTime? startDate,
     String? duration,
   }) async {
-    final data = <String, dynamic>{
-      'rating': ?rating,
-      if (status != null && status.isNotEmpty) 'status': status,
-    };
+    final data = <String, dynamic>{};
 
-    final hasCompleteTerms =
+    if (rating != null) {
+      data['rating'] = rating;
+    }
+    if (status != null && status.isNotEmpty) {
+      data['status'] = status;
+    }
+
+    if (status == 'winner' &&
         salary != null &&
         salary > 0 &&
         startDate != null &&
         duration != null &&
-        duration.trim().isNotEmpty;
-
-    if (status == 'winner' && hasCompleteTerms) {
+        duration.trim().isNotEmpty) {
       data.addAll({
         'salary': salary,
         'currency': currency,
@@ -99,13 +112,7 @@ class ActivityService {
         'applications/$applicationId',
         data: data,
       );
-
-      if (response.data?['ok'] == false) {
-        throw ApiException(
-          response.data?['error']?.toString() ??
-              'No fue posible actualizar el candidato.',
-        );
-      }
+      _ensureOk(response.data, 'No fue posible actualizar el candidato.');
     } on DioException catch (error) {
       throw _toApiException(error);
     }
@@ -116,16 +123,152 @@ class ActivityService {
       final response = await _dio.post<Map<String, dynamic>>(
         'offers/$offerId/deactivate',
       );
-
-      if (response.data?['ok'] == false) {
-        throw ApiException(
-          response.data?['error']?.toString() ??
-              'No fue posible desactivar la oferta.',
-        );
-      }
+      _ensureOk(response.data, 'No fue posible desactivar la oferta.');
     } on DioException catch (error) {
       throw _toApiException(error);
     }
+  }
+
+  Future<void> updateContractTerms({
+    required String contractId,
+    required double salary,
+    required DateTime startDate,
+    required String duration,
+    String currency = 'DOP',
+  }) async {
+    try {
+      final response = await _dio.put<Map<String, dynamic>>(
+        'contracts/$contractId/terms',
+        data: {
+          'salary': salary,
+          'currency': currency,
+          'startDate': _dateOnly(startDate),
+          'duration': duration.trim(),
+        },
+      );
+      _ensureOk(response.data, 'No fue posible actualizar los términos.');
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
+  Future<void> acceptContract(String contractId) async {
+    await _postContractAction(
+      contractId: contractId,
+      action: 'accept',
+      fallbackMessage: 'No fue posible aceptar el contrato.',
+    );
+  }
+
+  Future<void> rejectContract(String contractId) async {
+    await _postContractAction(
+      contractId: contractId,
+      action: 'reject',
+      fallbackMessage: 'No fue posible rechazar el contrato.',
+    );
+  }
+
+  Future<void> addContractComment({
+    required String contractId,
+    required String body,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        'contracts/$contractId/comments',
+        data: {'body': body.trim()},
+      );
+      _ensureOk(response.data, 'No fue posible agregar el comentario.');
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
+  Future<void> addContractPhoto({
+    required String contractId,
+    required String imagePath,
+    required String description,
+  }) async {
+    try {
+      final filename = imagePath.split(RegExp(r'[\\/]')).last;
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(imagePath, filename: filename),
+      });
+
+      final uploadResponse = await _dio.post<Map<String, dynamic>>(
+        'uploads',
+        data: formData,
+      );
+      final uploadData = _extractObject(uploadResponse.data);
+      final url = uploadData['url']?.toString().trim() ?? '';
+
+      if (url.isEmpty) {
+        throw const ApiException('La API no devolvió la URL de la imagen.');
+      }
+
+      final response = await _dio.post<Map<String, dynamic>>(
+        'contracts/$contractId/photos',
+        data: {'photo': url, 'description': description.trim()},
+      );
+      _ensureOk(response.data, 'No fue posible agregar la foto.');
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
+  Future<void> cancelContract({
+    required String contractId,
+    required String justification,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        'contracts/$contractId/cancel',
+        data: {'justification': justification.trim()},
+      );
+      _ensureOk(response.data, 'No fue posible cancelar el contrato.');
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
+  Future<void> _postContractAction({
+    required String contractId,
+    required String action,
+    required String fallbackMessage,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        'contracts/$contractId/$action',
+      );
+      _ensureOk(response.data, fallbackMessage);
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
+  void _ensureOk(Map<String, dynamic>? responseData, String fallbackMessage) {
+    if (responseData?['ok'] == false) {
+      throw ApiException(responseData?['error']?.toString() ?? fallbackMessage);
+    }
+  }
+
+  Map<String, dynamic> _extractObject(Map<String, dynamic>? responseData) {
+    if (responseData == null) {
+      throw const ApiException('El servidor respondió sin datos.');
+    }
+
+    if (responseData['ok'] == false) {
+      throw ApiException(
+        responseData['error']?.toString() ??
+            'La operación no pudo completarse.',
+      );
+    }
+
+    final data = responseData['data'];
+    if (data is! Map) {
+      throw const ApiException('El formato recibido no es válido.');
+    }
+
+    return Map<String, dynamic>.from(data);
   }
 
   List<Map<String, dynamic>> _extractList(Map<String, dynamic>? responseData) {

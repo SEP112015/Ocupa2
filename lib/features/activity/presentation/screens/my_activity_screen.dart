@@ -434,59 +434,80 @@ class _ContractsTabState extends State<_ContractsTab> {
                     : contract.contratante;
 
                 return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                contract.jobTypeName,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.bold),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () async {
+                      await context.push(
+                        '/contract-detail',
+                        extra: contract.id,
+                      );
+                      if (mounted) await _load();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  contract.jobTypeName,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                ),
                               ),
+                              _StatusChip(value: contract.status),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _InfoLabel(
+                            icon: Icons.person_outline_rounded,
+                            text: otherParty?.nombre.isNotEmpty == true
+                                ? otherParty!.nombre
+                                : 'Otra parte no disponible',
+                          ),
+                          const SizedBox(height: 6),
+                          _InfoLabel(
+                            icon: Icons.badge_outlined,
+                            text: contract.myRole == 'contratante'
+                                ? 'Eres contratante'
+                                : 'Eres contratado',
+                          ),
+                          if (contract.salary != null) ...[
+                            const SizedBox(height: 6),
+                            _InfoLabel(
+                              icon: Icons.payments_outlined,
+                              text:
+                                  '${contract.currency} ${contract.salary!.toStringAsFixed(2)}',
                             ),
-                            _StatusChip(value: contract.status),
                           ],
-                        ),
-                        const SizedBox(height: 10),
-                        _InfoLabel(
-                          icon: Icons.person_outline_rounded,
-                          text: otherParty?.nombre.isNotEmpty == true
-                              ? otherParty!.nombre
-                              : 'Otra parte no disponible',
-                        ),
-                        const SizedBox(height: 6),
-                        _InfoLabel(
-                          icon: Icons.badge_outlined,
-                          text: contract.myRole == 'contratante'
-                              ? 'Eres contratante'
-                              : 'Eres contratado',
-                        ),
-                        if (contract.salary != null) ...[
-                          const SizedBox(height: 6),
-                          _InfoLabel(
-                            icon: Icons.payments_outlined,
-                            text:
-                                '${contract.currency} ${contract.salary!.toStringAsFixed(2)}',
+                          if (contract.duration.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            _InfoLabel(
+                              icon: Icons.schedule_outlined,
+                              text: contract.duration,
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              const Icon(Icons.touch_app_outlined, size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  contract.status == 'pending' &&
+                                          contract.myRole == 'contratado'
+                                      ? 'Abrir para aceptar o rechazar'
+                                      : 'Abrir contrato',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right_rounded),
+                            ],
                           ),
                         ],
-                        if (contract.duration.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          _InfoLabel(
-                            icon: Icons.schedule_outlined,
-                            text: contract.duration,
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        Text(
-                          'En el próximo bloque habilitaremos aceptación, términos, '
-                          'comentarios, fotos y cancelación del contrato.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );

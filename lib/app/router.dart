@@ -1,4 +1,5 @@
 import 'package:ocupa2_app/features/activity/presentation/screens/my_activity_screen.dart';
+import 'package:ocupa2_app/features/activity/presentation/screens/contract_detail_screen.dart';
 import 'package:ocupa2_app/features/activity/presentation/screens/offer_candidates_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ocupa2_app/features/auth/presentation/screens/complete_profile_screen.dart';
@@ -57,6 +58,18 @@ final GoRouter appRouter = GoRouter(
         }
 
         return OfferCandidatesScreen(args: args);
+      },
+    ),
+    GoRoute(
+      path: '/contract-detail',
+      builder: (context, state) {
+        final contractId = state.extra;
+
+        if (contractId is! String || contractId.isEmpty) {
+          return const MyActivityScreen();
+        }
+
+        return ContractDetailScreen(contractId: contractId);
       },
     ),
 
